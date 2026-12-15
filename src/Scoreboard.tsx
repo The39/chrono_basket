@@ -21,6 +21,7 @@ export function Live({ game, frozenAt, onToggle, children }: LiveProps) {
   }, []);
   const now = frozenAt ?? time;
   const rows = scoreboard(game, now);
+  const ranking = [...rows].sort((a, b) => b.total - a.total);
   const active = rows.filter((r) => r.active).length;
   return (
     <section className="live">
@@ -37,18 +38,33 @@ export function Live({ game, frozenAt, onToggle, children }: LiveProps) {
           {active} / 5 sur le terrain
         </span>
       </div>
-      <div className={`grid players ${rows.length > 12 ? "compact" : ""}`}>
-        {rows.map((row) => (
-          <button
-            key={row.number}
-            aria-pressed={row.active}
-            onClick={() => onToggle(row.number)}
-          >
-            <span className="status">{row.active ? "Terrain" : "Banc"}</span>
-            <b>{row.number}</b>
-            <span className="time">{clock(row.total)}</span>
-          </button>
-        ))}
+      <div className="live-content">
+        <div className={`grid players ${rows.length > 12 ? "compact" : ""}`}>
+          {rows.map((row) => (
+            <button
+              key={row.number}
+              aria-pressed={row.active}
+              onClick={() => onToggle(row.number)}
+            >
+              <span className="status">{row.active ? "Terrain" : "Banc"}</span>
+              <b>{row.number}</b>
+              <span className="time">{clock(row.total)}</span>
+            </button>
+          ))}
+        </div>
+        <aside className="ranking" aria-labelledby="ranking-title">
+          <h2 id="ranking-title">Classement</h2>
+          <p>Temps de jeu</p>
+          <ol>
+            {ranking.map((row, index) => (
+              <li key={row.number}>
+                <span className="rank">{index + 1}</span>
+                <span className="rank-number">{row.number}</span>
+                <span className="rank-time">{clock(row.total)}</span>
+              </li>
+            ))}
+          </ol>
+        </aside>
       </div>
       <div className="controls">{children}</div>
     </section>

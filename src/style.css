@@ -412,8 +412,16 @@ input {
   background: #503a23;
   color: #ffce6c;
 }
-.players {
+.live-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 210px);
+  gap: 16px;
+  align-items: start;
   margin: 14px 0;
+}
+.players {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
 }
 .players button {
   height: 138px;
@@ -440,6 +448,51 @@ input {
 }
 [aria-pressed="true"] :is(.status, .time) {
   color: inherit;
+}
+.ranking {
+  min-width: 0;
+  padding: 18px 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: linear-gradient(160deg, #1d2027, #14171c);
+}
+.ranking h2 {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.ranking p {
+  margin-top: 3px;
+  font-size: 11px;
+}
+.ranking ol {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+.ranking li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 0;
+  border-top: 1px solid #ffffff0d;
+  font-variant-numeric: tabular-nums;
+}
+.rank {
+  width: 18px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.ranking li:first-child .rank {
+  color: var(--accent);
+}
+.rank-number {
+  font: 700 22px/1 var(--display);
+}
+.rank-time {
+  margin-left: auto;
+  font-size: 12px;
+  color: #d7dbe3;
 }
 .controls {
   position: sticky;
@@ -600,9 +653,17 @@ tr > :first-child {
   .footer .secondary {
     order: 1;
   }
-  .lineup,
-  .players {
+  .lineup {
     grid-template-columns: repeat(3, 1fr);
+  }
+  .live-content {
+    grid-template-columns: minmax(0, 1fr) minmax(112px, 25%);
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .grid.players {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
   }
   .lineup button {
     height: 73px;
@@ -615,8 +676,32 @@ tr > :first-child {
   .players b {
     font-size: clamp(35px, 5.5dvh, 46px);
   }
-  .players.compact {
-    grid-template-columns: repeat(4, 1fr);
+  .grid.players.compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ranking {
+    padding: 12px 9px;
+    border-radius: 13px;
+  }
+  .ranking h2 {
+    font-size: 12px;
+  }
+  .ranking ol {
+    margin-top: 10px;
+  }
+  .ranking li {
+    gap: 5px;
+    padding: 8px 0;
+  }
+  .rank {
+    width: 13px;
+    font-size: 10px;
+  }
+  .rank-number {
+    font-size: 19px;
+  }
+  .rank-time {
+    font-size: 11px;
   }
   .live {
     padding-top: 22px;
@@ -781,7 +866,6 @@ tr > :first-child {
     margin-top: 10px;
   }
   .players {
-    grid-template-columns: repeat(4, 1fr);
-    margin-top: 10px;
+    margin-top: 0;
   }
 }
