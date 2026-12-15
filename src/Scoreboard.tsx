@@ -1,0 +1,87 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { clock, periodName, scoreboard, type Match } from "./match.ts";
+
+type LiveProps = {
+  game: Match;
+  frozenAt: number | null;
+  onToggle: (number: string) => void;
+  children: ReactNode;
+};
+
+export function Live({ game, frozenAt, onToggle, children }: LiveProps) {
+  const [time, setTime] = useState(Date.now);
+  useEffect(() => {
+    const tick = () => setTime(Date.now());
+    const interval = setInterval(tick, 250);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, []);
+  const now = frozenAt ?? time;
+  const rows = scoreboard(game, now);
+  const active = rows.filter((r) => r.active).length;
+  return (
+    <section className="live">
+      <div className="row">
+        <div>
+          <div className="eyebrow">En jeu</div>
+          <h1>{periodName(game.periods.length)}</h1>
+        </div>
+        <div className="elapsed">{clock(now - game.periods.at(-1)!.start)}</div>
+      </div>
+      <div className="row stats">
+        <span>Temps total joué</span>
+        <span className={active === 5 ? "badge" : "badge warn"} role="status">
+          {active} / 5 sur le terrain
+        </span>
+      </div>
+      <div className={`grid players ${rows.length > 12 ? "compact" : ""}`}>
+        {rows.map((row) => (
+          <button
+            key={row.number}
+            aria-pressed={row.active}
+            onClick={() => onToggle(row.number)}
+          >
+            <span className="status">{row.active ? "Terrain" : "Banc"}</span>
+            <b>{row.number}</b>
+            <span className="time">{clock(row.total)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="controls">{children}</div>
+    </section>
+  );
+}
+
+export function Results({ game }: { game: Match }) {
+  return (
+    <div className="scroll">
+      <table aria-label="Temps de jeu par période et total">
+        <thead>
+          <tr>
+            <th scope="col">N°</th>
+            {game.periods.map((_, i) => (
+              <th scope="col" key={i} aria-label={periodName(i + 1)}>
+                {i < 4 ? `Q${i + 1}` : `P${i - 3}`}
+              </th>
+            ))}
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {scoreboard(game, 0).map((row) => (
+            <tr key={row.number}>
+              <th scope="row">{row.number}</th>
+              {row.times.map((t, i) => (
+                <td key={i}>{clock(t)}</td>
+              ))}
+              <td>{clock(row.total)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

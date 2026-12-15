@@ -1,0 +1,34 @@
+# Basket Chrono
+
+Application web en français pour suivre les temps de jeu d’une équipe de basket sur téléphone Android.
+
+## Essai sur ce poste et sur Android
+
+Double-clique sur `Lancer-Basket.bat`. Choisis **1** pour ouvrir l’application sur ce PC ou **2** pour l’essayer sur le téléphone. Pour ce dernier choix :
+
+1. Connecte le téléphone et le PC au même réseau Wi-Fi privé de confiance. Le site sera accessible aux autres appareils du réseau.
+2. Ouvre dans Chrome sur Android l’adresse **Network** du PC affichée dans la fenêtre (pas `localhost`). Laisse cette fenêtre ouverte et le PC allumé pendant l’essai. Ferme la fenêtre pour arrêter le serveur.
+
+## Raccourci au gymnase
+
+Pour ne pas dépendre du PC, publie **le contenu de `dist`** sur un hébergement statique HTTPS. Les chemins sont relatifs ; un sous-dossier convient. Une fois le site en ligne, ouvre son adresse dans Chrome sur Android, puis touche **⋮ → Ajouter à l’écran d’accueil** et valide l’ajout. Le libellé peut être « Installer » ou « Créer un raccourci ». Une connexion est nécessaire pour charger la page.
+
+## Utilisation
+
+- Touche les numéros présents. « Autre numéro » accepte notamment 00 et les numéros de 20 à 99. Sélectionne ensuite les cinq titulaires et lance le quart.
+- Pendant le jeu, **orange = terrain**, **gris = banc**. Touche chaque numéro indépendamment. Les boutons restent en place. Si le nombre de joueurs diffère de cinq, le compteur le signale sans bloquer le changement. « Annuler » efface la dernière entrée ou sortie de la période.
+- Le temps réel affiché en minutes et secondes inclut les arrêts de jeu. **Pas d’arrêt automatique** : appuie sur « Fin du quart » au coup de sifflet, puis confirme. La première touche fixe l’heure de fin. Les pauses entre périodes ne comptent pas. Choisis à nouveau les cinq joueurs à chaque période.
+- Après les quatre quarts de 10 minutes, termine le match ou ajoute autant de prolongations de 5 minutes que nécessaire. Le tableau donne chaque quart (Q), chaque prolongation (P) et le total. Fais-le défiler horizontalement au besoin.
+- Utilise un seul onglet. Chaque action enregistre le match dans le navigateur du téléphone (`basket-chrono:v1`). En rouvrant **la même adresse** après une fermeture, les compteurs reprennent en incluant le temps écoulé. Ne change pas l’horloge du téléphone. Changer d’adresse ou de navigateur ne transfère pas le match. Effacer les données du site ou confirmer un nouveau match supprime le précédent.
+
+## Développement
+
+React, TypeScript, Vite et Node.js 22.18 ou plus récent. Sur ce poste, ouvre PowerShell dans ce dossier :
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\Programs\nodejs;" + $env:Path
+npm.cmd ci
+npm.cmd run dev
+```
+
+Contrôles : `npm.cmd test`, `npm.cmd run lint`, `npm.cmd run format:check`, `npm.cmd run build`. Le dernier recrée `dist`. Les deux polices, les illustrations et les icônes sont servies avec le site.

@@ -1,0 +1,523 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CircleHelp,
+  Clock3,
+  Ellipsis,
+  Flag,
+  ListOrdered,
+  Play,
+  Plus,
+  RotateCcw,
+  Shirt,
+  Square,
+  Timer,
+  Undo2,
+  UsersRound,
+  X,
+} from "lucide-react";
+import {
+  back,
+  clock,
+  createMatch,
+  finish,
+  isNumber,
+  periodName,
+  prepare,
+  restore,
+  selectNumber,
+  start,
+  stop,
+  toggle,
+  undo,
+  type Match,
+} from "./match.ts";
+import { Live, Results } from "./Scoreboard.tsx";
+import ball from "./ball.webp";
+
+const key = "basket-chrono:v1";
+const common = Array.from({ length: 20 }, (_, i) => String(i));
+type Modal =
+  "help" | "number" | "reset" | "menu" | "finish" | { stopAt: number };
+
+function load() {
+  try {
+    const raw = localStorage.getItem(key);
+    return { game: raw === null ? createMatch() : restore(raw), warning: "" };
+  } catch (error) {
+    console.error("Lecture du match impossible", error);
+    return {
+      game: createMatch(),
+      warning:
+        "Impossible de lire le match sauvegardé. Une nouvelle sélection tentera de le remplacer.",
+    };
+  }
+}
+
+function Dialog({
+  title,
+  close,
+  children,
+}: {
+  title: string;
+  close: () => void;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={close} aria-labelledby="dialog-title">
+      <div className="row">
+        <h2 id="dialog-title">{title}</h2>
+        <button className="icon" onClick={close} aria-label="Fermer">
+          <X />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
+}
+
+function Header({
+  onHelp,
+  onMenu,
+}: {
+  onHelp: () => void;
+  onMenu?: (() => void) | undefined;
+}) {
+  return (
+    <header>
+      <div className="wrap row">
+        <div className="brand">
+          <svg viewBox="0 0 54 40" width="48" aria-hidden="true">
+            <path
+              d="M2 11h22M8 20h12M1 29h22"
+              stroke="currentColor"
+              strokeWidth="3.5"
+            />
+            <g transform="rotate(-32 32 20)">
+              <circle
+                cx="32"
+                cy="20"
+                r="19"
+                fill="currentColor"
+                stroke="#0c0e12"
+                strokeWidth="2"
+              />
+              <path
+                d="M32 1v38M13 20h38M19 6Q32 20 19 34M45 6Q32 20 45 34"
+                fill="none"
+                stroke="#0c0e12"
+                strokeWidth="2.4"
+              />
+            </g>
+          </svg>
+          <span>
+            Basket <em>Chrono</em>
+          </span>
+        </div>
+        <div className="actions">
+          <button className="help" onClick={onHelp}>
+            <CircleHelp size={18} />
+            Aide
+          </button>
+          {onMenu && (
+            <button
+              className="icon"
+              aria-label="Options du match"
+              onClick={onMenu}
+            >
+              <Ellipsis />
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Hero({
+  label,
+  title,
+  children,
+}: {
+  label: string;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="hero">
+      <div className="art" aria-hidden="true">
+        <svg viewBox="0 0 640 300" fill="none">
+          <g
+            transform="translate(346 154) rotate(-26)"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M-342 -190H243V190H-342ZM-250 -190V190M243 -64H95V64H243M243 -158H183a158 158 0 0 0 0 316H243" />
+            <circle cx="95" r="47" />
+            <circle cx="-250" r="49" />
+            <path d="M210 -26V26M194 0h16M-375 170h310M-410 180h300M-355 -144h230" />
+          </g>
+        </svg>
+        <img src={ball} alt="" />
+      </div>
+      <div className="eyebrow">{label}</div>
+      <h1>{title}</h1>
+      <div className="meta">{children}</div>
+    </section>
+  );
+}
+
+function NumberForm({ game, add }: { game: Match; add: (n: string) => void }) {
+  const [value, setValue] = useState("");
+  const duplicate = game.roster.includes(value);
+  const valid = isNumber(value) && !duplicate;
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) add(value);
+      }}
+    >
+      <label htmlFor="jersey">Numéro de maillot (0 à 99, ou 00)</label>
+      <input
+        autoFocus
+        id="jersey"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={2}
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+      />
+      {value && !valid && (
+        <p role="alert">
+          {duplicate
+            ? "Ce joueur est déjà dans l’effectif."
+            : "Numéro invalide."}
+        </p>
+      )}
+      <button className="primary" disabled={!valid}>
+        <Plus />
+        Ajouter le joueur
+      </button>
+    </form>
+  );
+}
+
+function Selection({
+  game,
+  apply,
+  add,
+}: {
+  game: Match;
+  apply: (game: Match) => void;
+  add: () => void;
+}) {
+  const setup = game.phase === "roster";
+  const period = game.periods.length + 1;
+  const overtime = period > 4;
+  const chosen = setup ? game.roster : game.selected;
+  const count = chosen.length;
+  const numbers = setup
+    ? [...common, ...chosen.filter((n) => !common.includes(n))]
+    : game.roster;
+  return (
+    <>
+      <Hero
+        label={setup ? "Avant-match" : periodName(period)}
+        title={setup ? "Nouveau match" : "Cinq de départ"}
+      >
+        <span>
+          <Clock3 />
+          {setup ? "4 × 10 min" : overtime ? "5 min" : "10 min"}
+        </span>
+        <span>
+          <UsersRound />5 joueurs
+        </span>
+        {setup && (
+          <span>
+            <Timer />
+            Prol. 5 min
+          </span>
+        )}
+      </Hero>
+      <section className="panel">
+        <div className="row">
+          <h2>
+            <Shirt />
+            {setup ? "Effectif du match" : "Sur le terrain"}
+          </h2>
+          <span className="badge" aria-live="polite">
+            {setup ? `${count} joueur${count > 1 ? "s" : ""}` : `${count} / 5`}
+          </span>
+        </div>
+        <p>
+          {setup
+            ? "Sélectionne les numéros des joueurs présents."
+            : "Choisis les cinq joueurs qui commencent cette période."}
+        </p>
+        <div className={`grid ${setup ? "roster" : "lineup"}`}>
+          {numbers.map((n) => {
+            const selected = chosen.includes(n);
+            return (
+              <button
+                key={n}
+                aria-pressed={selected}
+                disabled={!setup && count === 5 && !selected}
+                onClick={() => apply(selectNumber(game, n))}
+              >
+                {n}
+                {selected && <Check size={15} strokeWidth={3} />}
+              </button>
+            );
+          })}
+        </div>
+        {setup && (
+          <button className="other" onClick={add}>
+            <Plus size={19} />
+            Autre numéro
+          </button>
+        )}
+        <div className="footer">
+          {setup ? (
+            <div className="progress">
+              <div aria-hidden="true">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <i key={i} className={count >= i ? "full" : ""} />
+                ))}
+              </div>
+              {count >= 5 ? "Effectif prêt" : "5 joueurs minimum"}
+            </div>
+          ) : (
+            <button className="secondary" onClick={() => apply(back(game))}>
+              <ArrowLeft />
+              Retour
+            </button>
+          )}
+          <button
+            className="primary"
+            disabled={count < 5}
+            onClick={() =>
+              apply(setup ? prepare(game) : start(game, Date.now()))
+            }
+          >
+            {setup ? (
+              <>
+                Choisir le cinq de départ
+                <ArrowRight />
+              </>
+            ) : (
+              <>
+                <Play fill="currentColor" />
+                {overtime ? "Début de la prolongation" : "Début du quart"}
+              </>
+            )}
+          </button>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export default function App() {
+  const [{ game, warning }, setState] = useState(load);
+  const [modal, show] = useState<Modal | null>(null);
+  const close = () => show(null);
+  const count = game.periods.length;
+  const finished = game.phase === "finished";
+  const live = game.phase === "live";
+  const endLabel = count > 4 ? "Fin de la prolongation" : "Fin du quart";
+
+  function apply(next: Match) {
+    let message = "";
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+    } catch (error) {
+      console.error("Enregistrement du match impossible", error);
+      message =
+        "Sauvegarde impossible. Garde cette page ouverte pour ne pas perdre le match.";
+    }
+    setState({ game: next, warning: message });
+    close();
+    if (next.phase !== game.phase) window.scrollTo(0, 0);
+  }
+
+  return (
+    <>
+      <Header
+        onHelp={() => show("help")}
+        onMenu={count && !finished ? () => show("menu") : undefined}
+      />
+      <main className="wrap">
+        {warning && <p role="alert">{warning}</p>}
+        {game.phase === "roster" || game.phase === "lineup" ? (
+          <Selection game={game} apply={apply} add={() => show("number")} />
+        ) : live ? (
+          <Live
+            game={game}
+            frozenAt={modal && typeof modal === "object" ? modal.stopAt : null}
+            onToggle={(n) => apply(toggle(game, n, Date.now()))}
+          >
+            <button
+              className="secondary"
+              disabled={!game.periods.at(-1)?.changes.length}
+              onClick={() => apply(undo(game))}
+            >
+              <Undo2 />
+              Annuler
+            </button>
+            <button
+              className="primary"
+              onClick={() => show({ stopAt: Date.now() })}
+            >
+              <Square size={16} fill="currentColor" />
+              {endLabel}
+            </button>
+          </Live>
+        ) : (
+          <>
+            <Hero
+              label={
+                finished
+                  ? "Match terminé"
+                  : `Après ${count <= 4 ? "le quart-temps" : "la prolongation"} ${count <= 4 ? count : count - 4}`
+              }
+              title={finished ? "Bilan du match" : "Temps de jeu"}
+            >
+              <span>
+                <Clock3 />
+                Minutes : secondes
+              </span>
+            </Hero>
+            <section className="panel results">
+              <h2>
+                <ListOrdered />
+                Temps par joueur
+              </h2>
+              <Results game={game} />
+              <div className="footer">
+                {finished ? (
+                  <button className="primary" onClick={() => show("reset")}>
+                    <Plus />
+                    Nouveau match
+                  </button>
+                ) : (
+                  <>
+                    {count >= 4 && (
+                      <button
+                        className="secondary"
+                        onClick={() => apply(prepare(game))}
+                      >
+                        <Plus />
+                        Prolongation
+                      </button>
+                    )}
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        count >= 4 ? show("finish") : apply(prepare(game))
+                      }
+                    >
+                      {count >= 4 ? (
+                        <>
+                          <Flag />
+                          Terminer le match
+                        </>
+                      ) : (
+                        <>
+                          {periodName(count + 1)}
+                          <ArrowRight />
+                        </>
+                      )}
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+      {modal === "help" && (
+        <Dialog title="Mode d’emploi" close={close}>
+          <p>
+            <strong>Avant le match.</strong> Sélectionne les maillots présents,
+            puis le cinq de départ. Lance le quart au coup d’envoi.
+          </p>
+          <p>
+            <strong>En jeu.</strong> Touche un numéro pour faire entrer ou
+            sortir le joueur. Les touches sont indépendantes. « Annuler » efface
+            le dernier changement.
+          </p>
+          <p>
+            <strong>Temps réel.</strong> Les arrêts de jeu comptent. À la fin du
+            quart, appuie sur « Fin du quart » puis confirme. Le temps s’arrête
+            à la première touche.
+          </p>
+          <p>
+            <strong>Sauvegarde.</strong> Seul le dernier match reste dans ce
+            navigateur, à cette adresse.
+          </p>
+        </Dialog>
+      )}
+      {modal === "number" && (
+        <Dialog title="Autre numéro" close={close}>
+          <NumberForm game={game} add={(n) => apply(selectNumber(game, n))} />
+        </Dialog>
+      )}
+      {modal === "menu" && (
+        <Dialog title="Options du match" close={close}>
+          <button className="secondary" onClick={() => show("reset")}>
+            <RotateCcw />
+            Recommencer un match
+          </button>
+        </Dialog>
+      )}
+      {modal === "reset" && (
+        <Dialog title="Nouveau match" close={close}>
+          <p>
+            Le match actuel et ses temps de jeu seront supprimés de ce
+            téléphone.
+          </p>
+          <button className="primary" onClick={() => apply(createMatch())}>
+            Effacer et recommencer
+          </button>
+        </Dialog>
+      )}
+      {modal && typeof modal === "object" && (
+        <Dialog title={endLabel} close={close}>
+          <p>
+            Arrêter les compteurs à{" "}
+            {clock(modal.stopAt - game.periods.at(-1)!.start)} et passer au
+            bilan de la période ?
+          </p>
+          <button
+            className="primary"
+            onClick={() => apply(stop(game, modal.stopAt))}
+          >
+            Confirmer la fin
+          </button>
+          <button className="secondary" onClick={close}>
+            Continuer à jouer
+          </button>
+        </Dialog>
+      )}
+      {modal === "finish" && (
+        <Dialog title="Fin du match" close={close}>
+          <p>
+            Confirme la fin du match s’il n’y a plus de prolongation à jouer.
+          </p>
+          <button className="primary" onClick={() => apply(finish(game))}>
+            Voir le bilan final
+          </button>
+        </Dialog>
+      )}
+    </>
+  );
+}
