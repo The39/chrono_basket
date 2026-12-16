@@ -15,7 +15,7 @@ Pour ne pas dépendre du PC, publie **le contenu de `dist`** sur un hébergement
 
 ## Utilisation
 
-- Touche les numéros présents. « Autre numéro » accepte notamment 00 et les numéros de 20 à 99. Sélectionne ensuite les cinq titulaires et lance le quart.
+- Touche les numéros présents, de 4 à 19. « Autre numéro » accepte les numéros de 4 à 99. Sélectionne ensuite les cinq titulaires et lance le quart.
 - Pendant le jeu, **orange = terrain**, **gris = banc**. Touche chaque numéro indépendamment. Les boutons restent en place ; à droite, le classement actualisé indique les temps de jeu du plus élevé au plus faible. Si le nombre de joueurs diffère de cinq, le compteur le signale sans bloquer le changement. « Annuler » efface la dernière entrée ou sortie de la période.
 - Le temps réel affiché en minutes et secondes inclut les arrêts de jeu. **Pas d’arrêt automatique** : appuie sur « Fin du quart » au coup de sifflet, puis confirme. La première touche fixe l’heure de fin. Les pauses entre périodes ne comptent pas. Choisis à nouveau les cinq joueurs à chaque période.
 - Après les quatre quarts de 10 minutes, termine le match ou ajoute autant de prolongations de 5 minutes que nécessaire. Le tableau donne chaque quart (Q), chaque prolongation (P) et le total. Fais-le défiler horizontalement au besoin.

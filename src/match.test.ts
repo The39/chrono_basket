@@ -13,12 +13,32 @@ import {
   restore,
   clock,
   periodName,
+  isNumber,
 } from "./match.ts";
 
-const five = ["00", "0", "7", "8", "9"];
+const five = ["4", "5", "7", "8", "9"];
 const roster = [...five, "12"].reduce(selectNumber, createMatch());
 const ready = five.reduce(selectNumber, prepare(roster));
 const live = start(ready, 1000);
+
+test("Les nouveaux numéros de maillot vont de 4 à 99", () => {
+  for (const number of ["00", "0", "1", "2", "3", "100"]) {
+    assert.equal(isNumber(number), false);
+    assert.throws(() => selectNumber(createMatch(), number));
+  }
+  assert.equal(isNumber("4"), true);
+  assert.equal(isNumber("99"), true);
+});
+
+test("Les anciens numéros restent lisibles dans un match sauvegardé", () => {
+  const saved = JSON.stringify({
+    phase: "roster",
+    roster: ["00", "0", "1", "2", "3"],
+    selected: [],
+    periods: [],
+  });
+  assert.deepEqual(restore(saved).roster, ["00", "0", "1", "2", "3"]);
+});
 
 test("Le cinq doit comporter exactement cinq numéros distincts de l’effectif", () => {
   assert.throws(() => prepare(createMatch()));

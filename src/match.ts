@@ -20,16 +20,20 @@ export const createMatch = (): Match => ({
   periods: [],
 });
 
+function isStoredNumber(value: unknown): value is string {
+  return typeof value === "string" && /^(00|0|[1-9]\d?)$/.test(value);
+}
+
 function check(condition: boolean): asserts condition {
   if (!condition) throw new Error("État de match incohérent.");
 }
 
 export function isNumber(value: unknown): value is string {
-  return typeof value === "string" && /^(00|0|[1-9]\d?)$/.test(value);
+  return typeof value === "string" && /^(?:[4-9]|[1-9]\d)$/.test(value);
 }
 
-export function selectNumber(game: Match, number: string): Match {
-  check(isNumber(number));
+function selectStoredNumber(game: Match, number: string): Match {
+  check(isStoredNumber(number));
   const field = game.phase === "roster" ? "roster" : "selected";
   const list = game[field];
   if (field === "selected") {
@@ -40,6 +44,11 @@ export function selectNumber(game: Match, number: string): Match {
     ? list.filter((n) => n !== number)
     : [...list, number];
   return { ...game, [field]: updated };
+}
+
+export function selectNumber(game: Match, number: string): Match {
+  check(isNumber(number));
+  return selectStoredNumber(game, number);
 }
 
 export function prepare(game: Match): Match {
@@ -145,7 +154,7 @@ export function periodName(n: number) {
 function numbers(list: unknown): list is string[] {
   return (
     Array.isArray(list) &&
-    list.every(isNumber) &&
+    list.every(isStoredNumber) &&
     new Set(list).size === list.length
   );
 }
@@ -157,14 +166,14 @@ export function restore(raw: string): Match {
       numbers(data.selected) &&
       Array.isArray(data.periods),
   );
-  let game = data.roster.reduce(selectNumber, createMatch());
+  let game = data.roster.reduce(selectStoredNumber, createMatch());
   for (const p of data.periods) {
     check(
       numbers(p?.starters) &&
         Number.isSafeInteger(p.start) &&
         Array.isArray(p.changes),
     );
-    game = start(p.starters.reduce(selectNumber, prepare(game)), p.start);
+    game = start(p.starters.reduce(selectStoredNumber, prepare(game)), p.start);
     for (const change of p.changes) {
       check(Number.isSafeInteger(change?.at));
       game = toggle(game, change.number, change.at);
@@ -175,7 +184,7 @@ export function restore(raw: string): Match {
     }
   }
   if (data.phase === "lineup")
-    game = data.selected.reduce(selectNumber, prepare(game));
+    game = data.selected.reduce(selectStoredNumber, prepare(game));
   else check(data.selected.length === 0);
   if (data.phase === "finished") game = finish(game);
   check(game.phase === data.phase);

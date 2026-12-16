@@ -38,7 +38,7 @@ import { Live, Results } from "./Scoreboard.tsx";
 import ball from "./ball.webp";
 
 const key = "basket-chrono:v1";
-const common = Array.from({ length: 20 }, (_, i) => String(i));
+const common = Array.from({ length: 16 }, (_, i) => String(i + 4));
 type Modal =
   "help" | "number" | "reset" | "menu" | "finish" | { stopAt: number };
 
@@ -186,7 +186,7 @@ function NumberForm({ game, add }: { game: Match; add: (n: string) => void }) {
         if (valid) add(value);
       }}
     >
-      <label htmlFor="jersey">Numéro de maillot (0 à 99, ou 00)</label>
+      <label htmlFor="jersey">Numéro de maillot (4 à 99)</label>
       <input
         autoFocus
         id="jersey"
