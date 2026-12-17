@@ -1009,7 +1009,7 @@ tr > :first-child {
     margin-top: 0;
   }
 }
-@media (max-width: 800px) and (max-height: 620px) {
+@media (max-width: 800px) and (max-height: 640px) {
   .live-content.up-to-ten {
     margin: 8px 0;
   }
@@ -1028,5 +1028,22 @@ tr > :first-child {
   }
   .up-to-ten + .controls {
     padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 800px) and (min-height: 641px) {
+  .live:has(.up-to-ten) {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - 66px - env(safe-area-inset-top));
+  }
+  .live-content.up-to-ten {
+    flex: 1;
+    align-items: stretch;
+  }
+  .up-to-ten .grid.players {
+    grid-auto-rows: minmax(48px, 1fr);
+  }
+  .up-to-ten .players button {
+    height: 100%;
   }
 }
