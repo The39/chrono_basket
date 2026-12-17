@@ -1,14 +1,24 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { clock, periodName, scoreboard, type Match } from "./match.ts";
+import { Pause, Play } from "lucide-react";
+import { clock, elapsed, periodName, scoreboard, type Match } from "./match.ts";
 
 type LiveProps = {
   game: Match;
   frozenAt: number | null;
   onToggle: (number: string) => void;
+  onPause: () => void;
+  onResume: () => void;
   children: ReactNode;
 };
 
-export function Live({ game, frozenAt, onToggle, children }: LiveProps) {
+export function Live({
+  game,
+  frozenAt,
+  onToggle,
+  onPause,
+  onResume,
+  children,
+}: LiveProps) {
   const [time, setTime] = useState(Date.now);
   useEffect(() => {
     const tick = () => setTime(Date.now());
@@ -23,14 +33,15 @@ export function Live({ game, frozenAt, onToggle, children }: LiveProps) {
   const rows = scoreboard(game, now);
   const ranking = [...rows].sort((a, b) => b.total - a.total);
   const active = rows.filter((r) => r.active).length;
+  const paused = game.periods.at(-1)!.pauses.at(-1)?.end === null;
   return (
     <section className="live">
       <div className="row">
         <div>
-          <div className="eyebrow">En jeu</div>
+          <div className="eyebrow">{paused ? "En pause" : "En jeu"}</div>
           <h1>{periodName(game.periods.length)}</h1>
         </div>
-        <div className="elapsed">{clock(now - game.periods.at(-1)!.start)}</div>
+        <div className="elapsed">{clock(elapsed(game, now))}</div>
       </div>
       <div className="row stats">
         <span>Temps total joué</span>
@@ -64,6 +75,13 @@ export function Live({ game, frozenAt, onToggle, children }: LiveProps) {
               </li>
             ))}
           </ol>
+          <button
+            className="secondary pause-button"
+            onClick={paused ? onResume : onPause}
+          >
+            {paused ? <Play /> : <Pause />}
+            {paused ? "Redémarrer" : "Pause"}
+          </button>
         </aside>
       </div>
       <div className="controls">{children}</div>

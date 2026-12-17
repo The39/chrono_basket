@@ -1,8 +1,10 @@
 type Change = { number: string; at: number };
+type Pause = { start: number; end: number | null };
 type Period = {
   starters: string[];
   start: number;
   changes: Change[];
+  pauses: Pause[];
   end: number | null;
 };
 
@@ -75,7 +77,13 @@ export function back(game: Match): Match {
 
 export function start(game: Match, at: number): Match {
   check(game.phase === "lineup" && game.selected.length === 5);
-  const period = { start: at, starters: game.selected, changes: [], end: null };
+  const period = {
+    start: at,
+    starters: game.selected,
+    changes: [],
+    pauses: [],
+    end: null,
+  };
   return {
     ...game,
     phase: "live",
@@ -107,13 +115,62 @@ export function undo(game: Match): Match {
   return updateLive(game, (p) => ({ ...p, changes: p.changes.slice(0, -1) }));
 }
 
+export function pause(game: Match, at: number): Match {
+  return updateLive(game, (p) => {
+    const last = p.pauses.at(-1);
+    check(Number.isSafeInteger(at) && at >= (last?.end ?? p.start));
+    check(!last || last.end !== null);
+    return { ...p, pauses: [...p.pauses, { start: at, end: null }] };
+  });
+}
+
+export function resume(game: Match, at: number): Match {
+  return updateLive(game, (p) => {
+    const last = p.pauses.at(-1);
+    check(last !== undefined && last.end === null);
+    check(Number.isSafeInteger(at) && at >= last.start);
+    return {
+      ...p,
+      pauses: [...p.pauses.slice(0, -1), { ...last, end: at }],
+    };
+  });
+}
+
 export function stop(game: Match, at: number): Match {
-  return updateLive(game, (p) => ({ ...p, end: at }));
+  return updateLive(game, (p) => {
+    const last = p.pauses.at(-1);
+    if (last && last.end === null) {
+      check(at >= last.start);
+      return {
+        ...p,
+        end: at,
+        pauses: [...p.pauses.slice(0, -1), { ...last, end: at }],
+      };
+    }
+    return { ...p, end: at };
+  });
 }
 
 export function finish(game: Match): Match {
   check(game.phase === "break" && game.periods.length >= 4);
   return { ...game, phase: "finished" };
+}
+
+function playingTime(period: Period, from: number, to: number): number {
+  const duration = Math.max(0, to - from);
+  const paused = period.pauses.reduce(
+    (total, pause) =>
+      total +
+      Math.max(0, Math.min(to, pause.end ?? to) - Math.max(from, pause.start)),
+    0,
+  );
+  return duration - paused;
+}
+
+export function elapsed(game: Match, now: number): number {
+  const period = game.periods.at(-1);
+  check(period !== undefined);
+  return playingTime(period, period.start, period.end ?? now);
 }
 
 // Les horodatages, et non les rafraîchissements de l’écran, font foi après une mise en veille.
@@ -127,13 +184,13 @@ export function scoreboard(game: Match, now: number) {
         if (change.number !== number) continue;
         if (entered === null) entered = change.at;
         else {
-          played += Math.max(0, change.at - entered);
+          played += playingTime(period, entered, change.at);
           entered = null;
         }
       }
       active = entered !== null && period.end === null;
       if (entered !== null)
-        played += Math.max(0, (period.end ?? now) - entered);
+        played += playingTime(period, entered, period.end ?? now);
       return played;
     });
     return { number, times, active, total: times.reduce((a, b) => a + b, 0) };
@@ -178,8 +235,22 @@ export function restore(raw: string): Match {
       check(Number.isSafeInteger(change?.at));
       game = toggle(game, change.number, change.at);
     }
+    if (p.pauses !== undefined) {
+      check(Array.isArray(p.pauses));
+      for (const entry of p.pauses) {
+        check(Number.isSafeInteger(entry?.start));
+        game = pause(game, entry.start);
+        if (entry.end !== null) {
+          check(Number.isSafeInteger(entry.end));
+          game = resume(game, entry.end);
+        }
+      }
+    }
     if (p.end !== null) {
       check(Number.isSafeInteger(p.end));
+      const last = game.periods.at(-1)!.pauses.at(-1);
+      check(!last || last.start <= p.end);
+      check(!last || last.end === null || last.end <= p.end);
       game = stop(game, p.end);
     }
   }

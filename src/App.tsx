@@ -24,9 +24,12 @@ import {
   createMatch,
   finish,
   isNumber,
+  elapsed,
+  pause,
   periodName,
   prepare,
   restore,
+  resume,
   selectNumber,
   start,
   stop,
@@ -364,6 +367,8 @@ export default function App() {
             game={game}
             frozenAt={modal && typeof modal === "object" ? modal.stopAt : null}
             onToggle={(n) => apply(toggle(game, n, Date.now()))}
+            onPause={() => apply(pause(game, Date.now()))}
+            onResume={() => apply(resume(game, Date.now()))}
           >
             <button
               className="secondary"
@@ -456,9 +461,10 @@ export default function App() {
             le dernier changement.
           </p>
           <p>
-            <strong>Temps réel.</strong> Les arrêts de jeu comptent. À la fin du
-            quart, appuie sur « Fin du quart » puis confirme. Le temps s’arrête
-            à la première touche.
+            <strong>Temps réel.</strong> Les arrêts de jeu comptent, sauf si tu
+            appuies sur « Pause ». « Redémarrer » reprend les chronos. À la fin
+            du quart, appuie sur « Fin du quart » puis confirme. Le temps
+            s’arrête à la première touche.
           </p>
           <p>
             <strong>Sauvegarde.</strong> Seul le dernier match reste dans ce
@@ -493,9 +499,8 @@ export default function App() {
       {modal && typeof modal === "object" && (
         <Dialog title={endLabel} close={close}>
           <p>
-            Arrêter les compteurs à{" "}
-            {clock(modal.stopAt - game.periods.at(-1)!.start)} et passer au
-            bilan de la période ?
+            Arrêter les compteurs à {clock(elapsed(game, modal.stopAt))} et
+            passer au bilan de la période ?
           </p>
           <button
             className="primary"

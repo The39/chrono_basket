@@ -14,6 +14,9 @@ import {
   clock,
   periodName,
   isNumber,
+  pause,
+  resume,
+  elapsed,
 } from "./match.ts";
 
 const five = ["4", "5", "7", "8", "9"];
@@ -92,6 +95,54 @@ test("Les pauses sont exclues et les prolongations ont leurs propres colonnes", 
   assert.equal(row.total, 80000);
   assert.equal(periodName(6), "Prolongation 2");
   assert.throws(() => prepare(ended));
+});
+
+test("La pause fige les compteurs et la reprise exclut toute sa durée", () => {
+  const paused = pause(live, 11000);
+  assert.equal(elapsed(paused, 51000), 10000);
+  assert.equal(scoreboard(paused, 51000)[0]?.total, 10000);
+  const resumed = resume(restore(JSON.stringify(paused)), 61000);
+  assert.equal(elapsed(resumed, 71000), 20000);
+  assert.equal(scoreboard(resumed, 71000)[0]?.total, 20000);
+  assert.equal(
+    scoreboard(restore(JSON.stringify(resumed)), 71000)[0]?.total,
+    20000,
+  );
+});
+
+test("Les changements et leur annulation restent possibles pendant une pause", () => {
+  let game = pause(live, 11000);
+  game = toggle(game, "7", 21000);
+  game = toggle(game, "12", 31000);
+  game = restore(JSON.stringify(undo(game)));
+  game = toggle(game, "12", 41000);
+  game = resume(game, 51000);
+  const rows = scoreboard(game, 61000);
+  assert.equal(rows.find((p) => p.number === "7")?.total, 10000);
+  assert.equal(rows.find((p) => p.number === "12")?.total, 10000);
+  assert.equal(rows.find((p) => p.number === "7")?.active, false);
+  assert.equal(rows.find((p) => p.number === "12")?.active, true);
+});
+
+test("Finir pendant une pause et les pauses successives conservent les temps", () => {
+  let game = resume(pause(live, 11000), 21000);
+  game = pause(game, 31000);
+  assert.throws(() => pause(game, 32000));
+  assert.throws(() => resume(game, 30000));
+  game = stop(game, 51000);
+  assert.equal(
+    scoreboard(restore(JSON.stringify(game)), 90000)[0]?.total,
+    20000,
+  );
+  assert.throws(() => resume(game, 52000));
+});
+
+test("Une sauvegarde contenant des pauses incohérentes est rejetée", () => {
+  const invalid = {
+    ...live,
+    periods: [{ ...live.periods[0], pauses: [{ start: 2000, end: 1000 }] }],
+  };
+  assert.throws(() => restore(JSON.stringify(invalid)));
 });
 
 test("Une sauvegarde incohérente est signalée avant toute reprise", () => {
