@@ -498,6 +498,10 @@ input {
 .rank-number {
   font: 700 22px/1 var(--display);
 }
+.recent-entry,
+.recent-entry .rank-number {
+  font-style: italic;
+}
 .rank-times {
   display: flex;
   flex-direction: column;

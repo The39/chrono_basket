@@ -6,6 +6,7 @@ import {
   courtRanking,
   elapsed,
   periodName,
+  recentEntryLimit,
   scoreboard,
   type Match,
 } from "./match.ts";
@@ -93,7 +94,12 @@ export function Live({
               <p className="ranking-section">TERRAIN : priorité de sortie</p>
               <ul>
                 {onCourt.map((row) => (
-                  <li key={row.number}>
+                  <li
+                    key={row.number}
+                    className={
+                      row.onCourt < recentEntryLimit ? "recent-entry" : ""
+                    }
+                  >
                     <span className="rank-number">{row.number}</span>
                     <span className="rank-times">
                       <span>Jeu {clock(row.total)}</span>

@@ -243,6 +243,8 @@ export function benchRanking<
     );
 }
 
+export const recentEntryLimit = 3 * 60 * 1000;
+
 export function courtRanking<
   T extends { number: string; active: boolean; total: number; onCourt: number },
 >(rows: T[]): T[] {
@@ -250,7 +252,8 @@ export function courtRanking<
     .filter((row) => row.active)
     .sort(
       (a, b) =>
-        Number(a.onCourt < 180000) - Number(b.onCourt < 180000) ||
+        Number(a.onCourt < recentEntryLimit) -
+          Number(b.onCourt < recentEntryLimit) ||
         b.total - a.total ||
         Number(a.number) - Number(b.number),
     );
