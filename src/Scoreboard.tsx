@@ -41,7 +41,7 @@ export function Live({
   const ranking = benchRanking(rows);
   const onCourt = rows
     .filter((row) => row.active)
-    .sort((a, b) => b.total - a.total);
+    .sort((a, b) => a.total - b.total);
   const active = rows.filter((r) => r.active).length;
   const paused = game.periods.at(-1)!.pauses.at(-1)?.end === null;
   return (
@@ -75,7 +75,7 @@ export function Live({
         </div>
         <aside className="ranking" aria-labelledby="ranking-title">
           <h2 id="ranking-title">Classement</h2>
-          <p>Priorité du banc</p>
+          <p>BANC : Priorité de rentrée</p>
           <ol>
             {ranking.map((row, index) => (
               <li key={row.number}>
@@ -91,7 +91,7 @@ export function Live({
           {ranking.length === 0 && <p>Personne sur le banc</p>}
           {onCourt.length > 0 && (
             <>
-              <p className="ranking-section">Sur le terrain</p>
+              <p className="ranking-section">TERRAIN : priorité de sortie</p>
               <ul>
                 {onCourt.map((row) => (
                   <li key={row.number}>
