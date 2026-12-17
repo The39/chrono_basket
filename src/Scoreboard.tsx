@@ -72,7 +72,7 @@ export function Live({
           {active} / 5 sur le terrain
         </span>
       </div>
-      <div className="live-content">
+      <div className={`live-content ${rows.length <= 10 ? "up-to-ten" : ""}`}>
         <div className={`grid players ${rows.length > 12 ? "compact" : ""}`}>
           {fullNotice > 0 && (
             <div key={fullNotice} className="full-notice" role="alert">

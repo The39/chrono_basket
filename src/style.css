@@ -766,6 +766,38 @@ tr > :first-child {
   .grid.players.compact {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .up-to-ten .players button {
+    height: clamp(48px, calc((100dvh - 361px) / 5), 120px);
+    gap: 2px;
+  }
+  .up-to-ten .players b {
+    font-size: clamp(24px, 4.5dvh, 46px);
+  }
+  .up-to-ten .status {
+    font-size: 9px;
+  }
+  .up-to-ten .time {
+    font-size: 13px;
+  }
+  .up-to-ten .ranking {
+    padding: 8px 9px;
+  }
+  .up-to-ten .ranking ol,
+  .up-to-ten .ranking ul {
+    margin-top: 4px;
+  }
+  .up-to-ten .ranking li {
+    padding: 0;
+  }
+  .up-to-ten .rank-times {
+    line-height: 1;
+  }
+  .up-to-ten .ranking p {
+    line-height: 1.1;
+  }
+  .up-to-ten .ranking .ranking-section {
+    margin-top: 4px;
+  }
   .ranking {
     padding: 12px 9px;
     border-radius: 13px;
@@ -975,5 +1007,26 @@ tr > :first-child {
   }
   .players {
     margin-top: 0;
+  }
+}
+@media (max-width: 800px) and (max-height: 620px) {
+  .live-content.up-to-ten {
+    margin: 8px 0;
+  }
+  .up-to-ten .ranking {
+    padding: 4px 9px;
+  }
+  .up-to-ten .ranking p {
+    font-size: 10px;
+  }
+  .up-to-ten .ranking ol,
+  .up-to-ten .ranking ul {
+    margin-top: 2px;
+  }
+  .up-to-ten .rank-times {
+    font-size: 9px;
+  }
+  .up-to-ten + .controls {
+    padding: 8px 0 max(8px, env(safe-area-inset-bottom));
   }
 }
