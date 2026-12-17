@@ -405,8 +405,9 @@ input {
 }
 .timer-controls {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 6px;
 }
 .live h1 {
   font-size: 48px;
@@ -536,6 +537,7 @@ input {
   font-weight: 800;
 }
 .pause-button {
+  min-width: 140px;
   min-height: 42px;
   padding: 0 14px;
   border-radius: 12px;
@@ -766,10 +768,8 @@ tr > :first-child {
   .elapsed {
     font-size: 48px;
   }
-  .timer-controls {
-    gap: 8px;
-  }
   .pause-button {
+    min-width: 120px;
     min-height: 38px;
     padding: 0 10px;
     font-size: 12px;
@@ -923,10 +923,8 @@ tr > :first-child {
   .elapsed {
     font-size: 40px;
   }
-  .timer-controls {
-    gap: 6px;
-  }
   .pause-button {
+    min-width: 110px;
     min-height: 36px;
     padding: 0 8px;
     font-size: 11px;
