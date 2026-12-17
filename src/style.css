@@ -513,6 +513,8 @@ input {
 }
 .ranking ol,
 .ranking ul {
+  display: grid;
+  gap: 6px;
   list-style: none;
   padding: 0;
   margin: 14px 0 0;
@@ -550,7 +552,12 @@ input {
 .recent-entry .rank-number {
   font-style: italic;
 }
+.recent-entry .rank-times {
+  gap: 1px;
+}
 .recent-entry .court-duration {
+  display: inline-block;
+  line-height: 1;
   color: #a00000;
   background: #fff1f1;
   border-radius: 2px;
@@ -566,7 +573,7 @@ input {
   white-space: nowrap;
 }
 .ranking .ranking-section {
-  margin-top: 12px;
+  margin-top: 20px;
   font-weight: 800;
 }
 .pause-button {
@@ -784,6 +791,7 @@ tr > :first-child {
   }
   .up-to-ten .ranking ol,
   .up-to-ten .ranking ul {
+    gap: clamp(1px, calc((100dvh - 640px) / 20), 6px);
     margin-top: 4px;
   }
   .up-to-ten .ranking li {
@@ -796,7 +804,7 @@ tr > :first-child {
     line-height: 1.1;
   }
   .up-to-ten .ranking .ranking-section {
-    margin-top: 4px;
+    margin-top: clamp(6px, calc((100dvh - 640px) / 10 + 6px), 20px);
   }
   .ranking {
     padding: 12px 9px;
@@ -1021,6 +1029,7 @@ tr > :first-child {
   }
   .up-to-ten .ranking ol,
   .up-to-ten .ranking ul {
+    gap: 0.5px;
     margin-top: 2px;
   }
   .up-to-ten .rank-times {
