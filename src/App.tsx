@@ -132,11 +132,11 @@ function Header({
           </button>
           <button
             className="reset-button"
-            aria-label="Recommencer le match"
+            aria-label="New match"
             onClick={onReset}
           >
             <RotateCcw size={17} />
-            <span className="reset-label">Recommencer</span>
+            <span className="reset-label">New match</span>
           </button>
         </div>
       </div>

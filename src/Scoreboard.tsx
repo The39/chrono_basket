@@ -53,7 +53,16 @@ export function Live({
           <div className="eyebrow">{paused ? "En pause" : "En jeu"}</div>
           <h1>{periodName(game.periods.length)}</h1>
         </div>
-        <div className="elapsed">{clock(elapsed(game, now))}</div>
+        <div className="timer-controls">
+          <div className="elapsed">{clock(elapsed(game, now))}</div>
+          <button
+            className="pause-button"
+            onClick={paused ? onResume : onPause}
+          >
+            {paused ? <Play /> : <Pause />}
+            {paused ? "Redémarrer" : "Pause"}
+          </button>
+        </div>
       </div>
       <div className="row stats">
         <span>Temps total joué</span>
@@ -136,13 +145,6 @@ export function Live({
               </ul>
             </>
           )}
-          <button
-            className="secondary pause-button"
-            onClick={paused ? onResume : onPause}
-          >
-            {paused ? <Play /> : <Pause />}
-            {paused ? "Redémarrer" : "Pause"}
-          </button>
         </aside>
       </div>
       <div className="controls">{children}</div>

@@ -403,6 +403,11 @@ input {
 .elapsed {
   font: 700 64px/1 var(--display);
 }
+.timer-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .live h1 {
   font-size: 48px;
   margin-bottom: 0;
@@ -531,9 +536,11 @@ input {
   font-weight: 800;
 }
 .pause-button {
-  width: 100%;
-  margin-top: 12px;
-  padding: 0 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #ffd447;
+  color: #201706;
   font-size: 13px;
 }
 .pause-button svg {
@@ -739,13 +746,6 @@ tr > :first-child {
     gap: 2px;
     padding: 8px 0;
   }
-  .ranking .pause-button {
-    padding: 0 4px;
-    font-size: 12px;
-  }
-  .pause-button svg {
-    display: none;
-  }
   .rank {
     width: 10px;
     font-size: 10px;
@@ -765,6 +765,14 @@ tr > :first-child {
   }
   .elapsed {
     font-size: 48px;
+  }
+  .timer-controls {
+    gap: 8px;
+  }
+  .pause-button {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
   }
   .stats {
     margin-top: 16px;
@@ -914,6 +922,14 @@ tr > :first-child {
   }
   .elapsed {
     font-size: 40px;
+  }
+  .timer-controls {
+    gap: 6px;
+  }
+  .pause-button {
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 11px;
   }
   .grid {
     gap: 6px;
