@@ -5,7 +5,6 @@ import {
   Check,
   CircleHelp,
   Clock3,
-  Ellipsis,
   Flag,
   ListOrdered,
   Play,
@@ -42,8 +41,7 @@ import ball from "./ball.webp";
 
 const key = "basket-chrono:v1";
 const common = Array.from({ length: 16 }, (_, i) => String(i + 4));
-type Modal =
-  "help" | "number" | "reset" | "menu" | "finish" | { stopAt: number };
+type Modal = "help" | "number" | "reset" | "finish" | { stopAt: number };
 
 function load() {
   try {
@@ -89,10 +87,10 @@ function Dialog({
 
 function Header({
   onHelp,
-  onMenu,
+  onReset,
 }: {
   onHelp: () => void;
-  onMenu?: (() => void) | undefined;
+  onReset: () => void;
 }) {
   return (
     <header>
@@ -130,15 +128,14 @@ function Header({
             <CircleHelp size={18} />
             Aide
           </button>
-          {onMenu && (
-            <button
-              className="icon"
-              aria-label="Options du match"
-              onClick={onMenu}
-            >
-              <Ellipsis />
-            </button>
-          )}
+          <button
+            className="reset-button"
+            aria-label="Recommencer le match"
+            onClick={onReset}
+          >
+            <RotateCcw size={17} />
+            <span className="reset-label">Recommencer</span>
+          </button>
         </div>
       </div>
     </header>
@@ -354,10 +351,7 @@ export default function App() {
 
   return (
     <>
-      <Header
-        onHelp={() => show("help")}
-        onMenu={count && !finished ? () => show("menu") : undefined}
-      />
+      <Header onHelp={() => show("help")} onReset={() => show("reset")} />
       <main className="wrap">
         {warning && <p role="alert">{warning}</p>}
         {game.phase === "roster" || game.phase === "lineup" ? (
@@ -475,14 +469,6 @@ export default function App() {
       {modal === "number" && (
         <Dialog title="Autre numéro" close={close}>
           <NumberForm game={game} add={(n) => apply(selectNumber(game, n))} />
-        </Dialog>
-      )}
-      {modal === "menu" && (
-        <Dialog title="Options du match" close={close}>
-          <button className="secondary" onClick={() => show("reset")}>
-            <RotateCcw />
-            Recommencer un match
-          </button>
         </Dialog>
       )}
       {modal === "reset" && (

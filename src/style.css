@@ -119,6 +119,14 @@ h2 svg,
   padding: 0 16px;
   gap: 7px;
 }
+.reset-button {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #663a2b;
+  border-radius: 22px;
+  color: #ffad86;
+  font-size: 13px;
+}
 .icon {
   width: 42px;
   border-radius: 50%;
@@ -851,6 +859,13 @@ tr > :first-child {
   }
   .actions {
     gap: 0;
+  }
+  .reset-button {
+    width: 42px;
+    padding: 0;
+  }
+  .reset-label {
+    display: none;
   }
   .help {
     padding: 0 9px;
