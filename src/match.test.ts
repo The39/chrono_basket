@@ -11,6 +11,7 @@ import {
   finish,
   scoreboard,
   benchRanking,
+  courtRanking,
   restore,
   clock,
   periodName,
@@ -188,6 +189,47 @@ test("Le classement du banc privilégie le score puis l’attente", () => {
   assert.deepEqual(
     ranking.map((p) => p.number),
     ["4", "7", "5"],
+  );
+});
+
+test("Le temps sur le terrain repart à l’entrée et exclut les pauses", () => {
+  let game = toggle(live, "7", 11000);
+  game = toggle(game, "12", 21000);
+  game = pause(game, 31000);
+  game = toggle(game, "12", 41000);
+  game = toggle(game, "7", 51000);
+  game = resume(game, 61000);
+  let rows = scoreboard(restore(JSON.stringify(game)), 71000);
+  assert.equal(rows.find((p) => p.number === "4")?.onCourt, 40000);
+  assert.equal(rows.find((p) => p.number === "7")?.onCourt, 10000);
+  assert.equal(rows.find((p) => p.number === "12")?.onCourt, 0);
+  game = undo(undo(game));
+  rows = scoreboard(game, 71000);
+  assert.equal(rows.find((p) => p.number === "12")?.onCourt, 20000);
+});
+
+test("La durée sur le terrain repart au début de chaque période", () => {
+  const game = start(
+    five.reduce(selectNumber, prepare(stop(live, 61000))),
+    101000,
+  );
+  const row = scoreboard(game, 111000).find((p) => p.number === "4")!;
+  assert.equal(row.total, 70000);
+  assert.equal(row.onCourt, 10000);
+});
+
+test("Le classement du terrain place les entrées de moins de trois minutes en dernier", () => {
+  const ranking = courtRanking([
+    { number: "4", active: true, total: 900000, onCourt: 179999 },
+    { number: "5", active: true, total: 300000, onCourt: 180000 },
+    { number: "7", active: true, total: 600000, onCourt: 300000 },
+    { number: "8", active: true, total: 1000000, onCourt: 60000 },
+    { number: "9", active: false, total: 2000000, onCourt: 0 },
+    { number: "12", active: true, total: 600000, onCourt: 180000 },
+  ]);
+  assert.deepEqual(
+    ranking.map((p) => p.number),
+    ["7", "12", "5", "8", "4"],
   );
 });
 

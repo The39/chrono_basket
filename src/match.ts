@@ -192,6 +192,7 @@ export function scoreboard(game: Match, now: number) {
   return game.roster.map((number) => {
     let active = false;
     let waiting = 0;
+    let onCourt = 0;
     const times = game.periods.map((period) => {
       let entered = period.starters.includes(number) ? period.start : null;
       let waitingSince = entered === null ? period.start : null;
@@ -210,6 +211,8 @@ export function scoreboard(game: Match, now: number) {
         }
       }
       active = entered !== null && period.end === null;
+      onCourt =
+        active && entered !== null ? playingTime(period, entered, now) : 0;
       if (entered !== null)
         played += playingTime(period, entered, period.end ?? now);
       if (waitingSince !== null)
@@ -222,6 +225,7 @@ export function scoreboard(game: Match, now: number) {
       active,
       total: times.reduce((a, b) => a + b, 0),
       waiting,
+      onCourt,
     };
   });
 }
@@ -235,6 +239,19 @@ export function benchRanking<
       (a, b) =>
         2 * a.total - a.waiting - (2 * b.total - b.waiting) ||
         b.waiting - a.waiting ||
+        Number(a.number) - Number(b.number),
+    );
+}
+
+export function courtRanking<
+  T extends { number: string; active: boolean; total: number; onCourt: number },
+>(rows: T[]): T[] {
+  return rows
+    .filter((row) => row.active)
+    .sort(
+      (a, b) =>
+        Number(a.onCourt < 180000) - Number(b.onCourt < 180000) ||
+        b.total - a.total ||
         Number(a.number) - Number(b.number),
     );
 }

@@ -3,6 +3,7 @@ import { Pause, Play } from "lucide-react";
 import {
   benchRanking,
   clock,
+  courtRanking,
   elapsed,
   periodName,
   scoreboard,
@@ -39,9 +40,7 @@ export function Live({
   const now = frozenAt ?? time;
   const rows = scoreboard(game, now);
   const ranking = benchRanking(rows);
-  const onCourt = rows
-    .filter((row) => row.active)
-    .sort((a, b) => a.total - b.total);
+  const onCourt = courtRanking(rows);
   const active = rows.filter((r) => r.active).length;
   const paused = game.periods.at(-1)!.pauses.at(-1)?.end === null;
   return (
@@ -98,6 +97,7 @@ export function Live({
                     <span className="rank-number">{row.number}</span>
                     <span className="rank-times">
                       <span>Jeu {clock(row.total)}</span>
+                      <span>Sur le terrain {clock(row.onCourt)}</span>
                     </span>
                   </li>
                 ))}
