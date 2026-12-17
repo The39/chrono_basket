@@ -10,6 +10,7 @@ import {
   stop,
   finish,
   scoreboard,
+  benchRanking,
   restore,
   clock,
   periodName,
@@ -143,6 +144,51 @@ test("Les changements et leur annulation restent possibles pendant une pause", (
   assert.equal(rows.find((p) => p.number === "12")?.total, 10000);
   assert.equal(rows.find((p) => p.number === "7")?.active, false);
   assert.equal(rows.find((p) => p.number === "12")?.active, true);
+});
+
+test("L’attente commence à la sortie et se remet à zéro à l’entrée", () => {
+  const four = toggle(live, "7", 11000);
+  const replaced = toggle(four, "12", 21000);
+  const rows = scoreboard(replaced, 31000);
+  assert.equal(rows.find((p) => p.number === "7")?.waiting, 20000);
+  assert.equal(rows.find((p) => p.number === "12")?.waiting, 0);
+  assert.equal(
+    scoreboard(undo(replaced), 31000).find((p) => p.number === "12")?.waiting,
+    30000,
+  );
+});
+
+test("L’attente traverse les périodes sans compter les pauses ni les intermissions", () => {
+  let game = pause(live, 11000);
+  game = resume(game, 31000);
+  game = stop(game, 41000);
+  game = start(five.reduce(selectNumber, prepare(game)), 101000);
+  game = pause(game, 111000);
+  assert.equal(
+    scoreboard(restore(JSON.stringify(game)), 151000).find(
+      (p) => p.number === "12",
+    )?.waiting,
+    30000,
+  );
+  game = toggle(game, "7", 121000);
+  game = toggle(game, "12", 131000);
+  game = resume(game, 141000);
+  const rows = scoreboard(game, 151000);
+  assert.equal(rows.find((p) => p.number === "7")?.waiting, 10000);
+  assert.equal(rows.find((p) => p.number === "12")?.waiting, 0);
+});
+
+test("Le classement du banc privilégie le score puis l’attente", () => {
+  const ranking = benchRanking([
+    { number: "4", active: false, total: 480000, waiting: 360000 },
+    { number: "5", active: false, total: 360000, waiting: 60000 },
+    { number: "7", active: false, total: 420000, waiting: 240000 },
+    { number: "8", active: true, total: 0, waiting: 0 },
+  ]);
+  assert.deepEqual(
+    ranking.map((p) => p.number),
+    ["4", "7", "5"],
+  );
 });
 
 test("Finir pendant une pause et les pauses successives conservent les temps", () => {

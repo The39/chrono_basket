@@ -191,24 +191,52 @@ export function elapsed(game: Match, now: number): number {
 export function scoreboard(game: Match, now: number) {
   return game.roster.map((number) => {
     let active = false;
+    let waiting = 0;
     const times = game.periods.map((period) => {
       let entered = period.starters.includes(number) ? period.start : null;
+      let waitingSince = entered === null ? period.start : null;
+      if (entered !== null) waiting = 0;
       let played = 0;
       for (const change of period.changes) {
         if (change.number !== number) continue;
-        if (entered === null) entered = change.at;
-        else {
+        if (entered === null) {
+          entered = change.at;
+          waitingSince = null;
+          waiting = 0;
+        } else {
           played += playingTime(period, entered, change.at);
           entered = null;
+          waitingSince = change.at;
         }
       }
       active = entered !== null && period.end === null;
       if (entered !== null)
         played += playingTime(period, entered, period.end ?? now);
+      if (waitingSince !== null)
+        waiting += playingTime(period, waitingSince, period.end ?? now);
       return played;
     });
-    return { number, times, active, total: times.reduce((a, b) => a + b, 0) };
+    return {
+      number,
+      times,
+      active,
+      total: times.reduce((a, b) => a + b, 0),
+      waiting,
+    };
   });
+}
+
+export function benchRanking<
+  T extends { number: string; active: boolean; total: number; waiting: number },
+>(rows: T[]): T[] {
+  return rows
+    .filter((row) => !row.active)
+    .sort(
+      (a, b) =>
+        2 * a.total - a.waiting - (2 * b.total - b.waiting) ||
+        b.waiting - a.waiting ||
+        Number(a.number) - Number(b.number),
+    );
 }
 
 export function clock(ms: number) {

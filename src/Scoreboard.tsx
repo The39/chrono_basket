@@ -1,6 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
-import { clock, elapsed, periodName, scoreboard, type Match } from "./match.ts";
+import {
+  benchRanking,
+  clock,
+  elapsed,
+  periodName,
+  scoreboard,
+  type Match,
+} from "./match.ts";
 
 type LiveProps = {
   game: Match;
@@ -31,7 +38,10 @@ export function Live({
   }, []);
   const now = frozenAt ?? time;
   const rows = scoreboard(game, now);
-  const ranking = [...rows].sort((a, b) => b.total - a.total);
+  const ranking = benchRanking(rows);
+  const onCourt = rows
+    .filter((row) => row.active)
+    .sort((a, b) => b.total - a.total);
   const active = rows.filter((r) => r.active).length;
   const paused = game.periods.at(-1)!.pauses.at(-1)?.end === null;
   return (
@@ -65,16 +75,35 @@ export function Live({
         </div>
         <aside className="ranking" aria-labelledby="ranking-title">
           <h2 id="ranking-title">Classement</h2>
-          <p>Temps de jeu</p>
+          <p>Priorité du banc</p>
           <ol>
             {ranking.map((row, index) => (
               <li key={row.number}>
                 <span className="rank">{index + 1}</span>
                 <span className="rank-number">{row.number}</span>
-                <span className="rank-time">{clock(row.total)}</span>
+                <span className="rank-times">
+                  <span>Jeu {clock(row.total)}</span>
+                  <span>Attente {clock(row.waiting)}</span>
+                </span>
               </li>
             ))}
           </ol>
+          {ranking.length === 0 && <p>Personne sur le banc</p>}
+          {onCourt.length > 0 && (
+            <>
+              <p className="ranking-section">Sur le terrain</p>
+              <ul>
+                {onCourt.map((row) => (
+                  <li key={row.number}>
+                    <span className="rank-number">{row.number}</span>
+                    <span className="rank-times">
+                      <span>Jeu {clock(row.total)}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
           <button
             className="secondary pause-button"
             onClick={paused ? onResume : onPause}
