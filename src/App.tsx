@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   back,
+  canToggle,
   clock,
   createMatch,
   finish,
@@ -41,7 +42,8 @@ import ball from "./ball.webp";
 
 const key = "basket-chrono:v1";
 const common = Array.from({ length: 16 }, (_, i) => String(i + 4));
-type Modal = "help" | "number" | "reset" | "finish" | { stopAt: number };
+type Modal =
+  "help" | "number" | "reset" | "finish" | "full" | { stopAt: number };
 
 function load() {
   try {
@@ -360,7 +362,10 @@ export default function App() {
           <Live
             game={game}
             frozenAt={modal && typeof modal === "object" ? modal.stopAt : null}
-            onToggle={(n) => apply(toggle(game, n, Date.now()))}
+            onToggle={(n) => {
+              if (canToggle(game, n)) apply(toggle(game, n, Date.now()));
+              else show("full");
+            }}
             onPause={() => apply(pause(game, Date.now()))}
             onResume={() => apply(resume(game, Date.now()))}
           >
@@ -451,8 +456,9 @@ export default function App() {
           </p>
           <p>
             <strong>En jeu.</strong> Touche un numéro pour faire entrer ou
-            sortir le joueur. Les touches sont indépendantes. « Annuler » efface
-            le dernier changement.
+            sortir le joueur. Sors un joueur avant d’en faire entrer un autre
+            lorsque cinq joueurs sont sur le terrain. « Annuler » efface le
+            dernier changement.
           </p>
           <p>
             <strong>Temps réel.</strong> Les arrêts de jeu comptent, sauf si tu
@@ -469,6 +475,14 @@ export default function App() {
       {modal === "number" && (
         <Dialog title="Autre numéro" close={close}>
           <NumberForm game={game} add={(n) => apply(selectNumber(game, n))} />
+        </Dialog>
+      )}
+      {modal === "full" && (
+        <Dialog title="5 Joueurs déjà sur le terrain" close={close}>
+          <p>Fais sortir un joueur avant d’en faire entrer un autre.</p>
+          <button className="primary" onClick={close}>
+            Compris
+          </button>
         </Dialog>
       )}
       {modal === "reset" && (

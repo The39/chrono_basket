@@ -103,12 +103,26 @@ function updateLive(game: Match, update: (period: Period) => Period): Match {
   };
 }
 
-export function toggle(game: Match, number: string, at: number): Match {
+export function canToggle(game: Match, number: string): boolean {
+  check(game.phase === "live" && game.roster.includes(number));
+  const rows = scoreboard(game, 0);
+  return (
+    rows.some((row) => row.number === number && row.active) ||
+    rows.filter((row) => row.active).length < 5
+  );
+}
+
+function recordToggle(game: Match, number: string, at: number): Match {
   check(game.roster.includes(number));
   return updateLive(game, (p) => ({
     ...p,
     changes: [...p.changes, { number, at }],
   }));
+}
+
+export function toggle(game: Match, number: string, at: number): Match {
+  check(canToggle(game, number));
+  return recordToggle(game, number, at);
 }
 
 export function undo(game: Match): Match {
@@ -233,7 +247,7 @@ export function restore(raw: string): Match {
     game = start(p.starters.reduce(selectStoredNumber, prepare(game)), p.start);
     for (const change of p.changes) {
       check(Number.isSafeInteger(change?.at));
-      game = toggle(game, change.number, change.at);
+      game = recordToggle(game, change.number, change.at);
     }
     if (p.pauses !== undefined) {
       check(Array.isArray(p.pauses));

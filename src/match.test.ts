@@ -62,20 +62,41 @@ test("Sortie et entrée indépendantes, y compris après fermeture du navigateur
 });
 
 test("Annuler efface l’entrée ou la sortie, sans trou dans les temps", () => {
-  const six = toggle(live, "12", 2000);
+  const four = toggle(live, "7", 2000);
+  const replaced = toggle(four, "12", 3000);
   assert.equal(
-    scoreboard(undo(six), 7000).find((p) => p.number === "12")?.total,
+    scoreboard(undo(replaced), 7000).find((p) => p.number === "12")?.total,
     0,
   );
-  const back = undo(restore(JSON.stringify(toggle(six, "7", 3000))));
+  const back = undo(restore(JSON.stringify(four)));
   assert.equal(
     scoreboard(back, 8000).find((p) => p.number === "7")?.total,
     7000,
   );
+});
+
+test("Une entrée est bloquée à cinq, mais une sortie libère une place", () => {
+  assert.throws(() => toggle(live, "12", 2000));
+  assert.throws(() => toggle(pause(live, 1500), "12", 2000));
+  const four = toggle(live, "7", 2000);
+  const replaced = toggle(four, "12", 3000);
+  assert.equal(scoreboard(replaced, 4000).filter((p) => p.active).length, 5);
   assert.equal(
-    scoreboard(back, 8000).find((p) => p.number === "12")?.total,
-    6000,
+    scoreboard(replaced, 4000).find((p) => p.number === "12")?.active,
+    true,
   );
+});
+
+test("Les anciens matchs à plus de cinq restent lisibles et permettent les sorties", () => {
+  const saved = {
+    ...live,
+    periods: [{ ...live.periods[0], changes: [{ number: "12", at: 2000 }] }],
+  };
+  const six = restore(JSON.stringify(saved));
+  assert.equal(scoreboard(six, 3000).filter((p) => p.active).length, 6);
+  const fiveAgain = toggle(six, "7", 4000);
+  assert.throws(() => toggle(fiveAgain, "7", 5000));
+  assert.equal(scoreboard(fiveAgain, 5000).filter((p) => p.active).length, 5);
 });
 
 test("Les pauses sont exclues et les prolongations ont leurs propres colonnes", () => {
