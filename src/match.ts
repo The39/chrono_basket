@@ -230,6 +230,10 @@ export function scoreboard(game: Match, now: number) {
   });
 }
 
+export function benchScore(row: { total: number; waiting: number }): number {
+  return row.total - 0.5 * row.waiting;
+}
+
 export function benchRanking<
   T extends { number: string; active: boolean; total: number; waiting: number },
 >(rows: T[]): T[] {
@@ -237,7 +241,7 @@ export function benchRanking<
     .filter((row) => !row.active)
     .sort(
       (a, b) =>
-        2 * a.total - a.waiting - (2 * b.total - b.waiting) ||
+        benchScore(a) - benchScore(b) ||
         b.waiting - a.waiting ||
         Number(a.number) - Number(b.number),
     );

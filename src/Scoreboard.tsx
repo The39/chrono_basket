@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import {
   benchRanking,
+  benchScore,
   clock,
   courtRanking,
   elapsed,
@@ -10,6 +11,7 @@ import {
   scoreboard,
   type Match,
 } from "./match.ts";
+import { benchLightness, courtLightness } from "./rankingColors.ts";
 
 type LiveProps = {
   game: Match;
@@ -77,36 +79,60 @@ export function Live({
           <h2 id="ranking-title">Classement</h2>
           <p>BANC : Priorité de rentrée</p>
           <ol>
-            {ranking.map((row, index) => (
-              <li key={row.number}>
-                <span className="rank">{index + 1}</span>
-                <span className="rank-number">{row.number}</span>
-                <span className="rank-times">
-                  <span>Jeu {clock(row.total)}</span>
-                  <span>Attente {clock(row.waiting)}</span>
-                </span>
-              </li>
-            ))}
+            {ranking.map((row, index) => {
+              const lightness = benchLightness(
+                benchScore(row),
+                benchScore(ranking[0]!),
+                benchScore(ranking[ranking.length - 1]!),
+              );
+              return (
+                <li
+                  key={row.number}
+                  className="bench-entry"
+                  style={{
+                    backgroundColor: `hsl(145 60% ${lightness}%)`,
+                    color: lightness < 33 ? "#fff" : "#000",
+                  }}
+                >
+                  <span className="rank">{index + 1}</span>
+                  <span className="rank-number">{row.number}</span>
+                  <span className="rank-times">
+                    <span>Jeu {clock(row.total)}</span>
+                    <span>Attente {clock(row.waiting)}</span>
+                  </span>
+                </li>
+              );
+            })}
           </ol>
           {ranking.length === 0 && <p>Personne sur le banc</p>}
           {onCourt.length > 0 && (
             <>
               <p className="ranking-section">TERRAIN : priorité de sortie</p>
               <ul>
-                {onCourt.map((row) => (
-                  <li
-                    key={row.number}
-                    className={
-                      row.onCourt < recentEntryLimit ? "recent-entry" : ""
-                    }
-                  >
-                    <span className="rank-number">{row.number}</span>
-                    <span className="rank-times">
-                      <span>Jeu {clock(row.total)}</span>
-                      <span>Sur le terrain {clock(row.onCourt)}</span>
-                    </span>
-                  </li>
-                ))}
+                {onCourt.map((row) => {
+                  const lightness = courtLightness(row.total, onCourt);
+                  return (
+                    <li
+                      key={row.number}
+                      className={`court-entry ${row.onCourt < recentEntryLimit ? "recent-entry" : ""}`}
+                      style={{
+                        backgroundColor: `hsl(210 60% ${lightness}%)`,
+                        color: lightness < 47 ? "#fff" : "#000",
+                      }}
+                    >
+                      <span className="rank-number">{row.number}</span>
+                      <span className="rank-times">
+                        <span>Jeu {clock(row.total)}</span>
+                        <span>
+                          Sur le terrain{" "}
+                          <span className="court-duration">
+                            {clock(row.onCourt)}
+                          </span>
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}

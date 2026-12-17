@@ -495,12 +495,27 @@ input {
 .ranking li:first-child .rank {
   color: var(--accent);
 }
+.ranking .bench-entry {
+  padding-right: 2px;
+  padding-left: 2px;
+}
+.ranking .bench-entry .rank,
+.ranking .bench-entry .rank-times,
+.ranking .court-entry .rank-times {
+  color: inherit;
+}
 .rank-number {
   font: 700 22px/1 var(--display);
 }
 .recent-entry,
 .recent-entry .rank-number {
   font-style: italic;
+}
+.recent-entry .court-duration {
+  color: #a00000;
+  background: #fff1f1;
+  border-radius: 2px;
+  font-weight: 800;
 }
 .rank-times {
   display: flex;
@@ -687,7 +702,7 @@ tr > :first-child {
     grid-template-columns: repeat(3, 1fr);
   }
   .live-content {
-    grid-template-columns: minmax(0, 1fr) minmax(112px, 25%);
+    grid-template-columns: minmax(0, 1fr) minmax(124px, 25%);
     gap: 10px;
     margin: 12px 0;
   }
