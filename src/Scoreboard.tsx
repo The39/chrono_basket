@@ -16,6 +16,7 @@ import { benchLightness, courtLightness } from "./rankingColors.ts";
 type LiveProps = {
   game: Match;
   frozenAt: number | null;
+  fullNotice: number;
   onToggle: (number: string) => void;
   onPause: () => void;
   onResume: () => void;
@@ -25,6 +26,7 @@ type LiveProps = {
 export function Live({
   game,
   frozenAt,
+  fullNotice,
   onToggle,
   onPause,
   onResume,
@@ -72,6 +74,12 @@ export function Live({
       </div>
       <div className="live-content">
         <div className={`grid players ${rows.length > 12 ? "compact" : ""}`}>
+          {fullNotice > 0 && (
+            <div key={fullNotice} className="full-notice" role="alert">
+              <strong>5 joueurs déjà sur le terrain</strong>
+              <p>Fais sortir un joueur avant d’en faire entrer un autre.</p>
+            </div>
+          )}
           {rows.map((row) => (
             <button
               key={row.number}
