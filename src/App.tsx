@@ -110,13 +110,13 @@ function Header({
                 cy="20"
                 r="19"
                 fill="currentColor"
-                stroke="#0c0e12"
+                stroke="var(--background)"
                 strokeWidth="2"
               />
               <path
                 d="M32 1v38M13 20h38M19 6Q32 20 19 34M45 6Q32 20 45 34"
                 fill="none"
-                stroke="#0c0e12"
+                stroke="var(--background)"
                 strokeWidth="2.4"
               />
             </g>

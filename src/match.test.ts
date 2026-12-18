@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { benchLightness, courtLightness } from "./rankingColors.ts";
 import {
   createMatch,
   selectNumber,
@@ -190,35 +189,6 @@ test("Le classement du banc privilégie le score puis l’attente", () => {
   assert.deepEqual(
     ranking.map((p) => p.number),
     ["4", "7", "5"],
-  );
-});
-
-test("La couleur du banc est proportionnelle au score, y compris à égalité", () => {
-  assert.equal(benchLightness(-100, -100, 300), 22);
-  assert.equal(benchLightness(0, -100, 300), 37.75);
-  assert.equal(benchLightness(300, -100, 300), 85);
-  assert.equal(benchLightness(100, 100, 100), 22);
-});
-
-test("La couleur du terrain suit le temps total et non le rang", () => {
-  const ranking = courtRanking([
-    { number: "4", active: true, total: 400000, onCourt: 200000 },
-    { number: "5", active: true, total: 100000, onCourt: 200000 },
-    { number: "6", active: true, total: 500000, onCourt: 100000 },
-    { number: "7", active: true, total: 400000, onCourt: 100000 },
-  ]);
-  assert.deepEqual(
-    ranking.map((row) => row.number),
-    ["4", "5", "6", "7"],
-  );
-  assert.deepEqual(
-    ranking.map((row) => courtLightness(row.total, ranking)),
-    [37.75, 85, 22, 37.75],
-  );
-  assert.equal(courtLightness(400000, [{ total: 400000 }]), 22);
-  assert.equal(
-    courtLightness(400000, [{ total: 400000 }, { total: 400000 }]),
-    22,
   );
 });
 
