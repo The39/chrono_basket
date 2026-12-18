@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import {
   benchRanking,
+  benchScore,
   clock,
   courtRanking,
   elapsed,
@@ -10,6 +11,7 @@ import {
   scoreboard,
   type Match,
 } from "./match.ts";
+import { benchLightness } from "./rankingColors.ts";
 
 type LiveProps = {
   game: Match;
@@ -100,28 +102,50 @@ export function Live({
               <h3 id="bench-ranking-title">Banc</h3>
               <span>Priorité de rentrée</span>
             </div>
+            {ranking.length > 1 && (
+              <div
+                className="bench-legend"
+                role="img"
+                aria-label="Vert foncé : plus prioritaire. Vert clair : moins prioritaire. Des couleurs proches indiquent des scores proches."
+              >
+                <span>Plus prioritaire</span>
+                <span className="bench-gradient" />
+                <span>Moins prioritaire</span>
+              </div>
+            )}
             <ol>
-              {ranking.map((row, index) => (
-                <li
-                  key={row.number}
-                  className={`bench-entry${index === 0 ? " top-priority" : ""}`}
-                >
-                  <span className="rank" aria-label={`Priorité ${index + 1}`}>
-                    {index + 1}
-                  </span>
-                  <span className="rank-number">{row.number}</span>
-                  <span className="rank-times">
-                    <span>
-                      <small>Jeu</small>
-                      <strong>{clock(row.total)}</strong>
+              {ranking.map((row, index) => {
+                const lightness = benchLightness(
+                  benchScore(row),
+                  benchScore(ranking[0]!),
+                  benchScore(ranking[ranking.length - 1]!),
+                );
+                return (
+                  <li
+                    key={row.number}
+                    className={`bench-entry${index === 0 ? " top-priority" : ""}`}
+                    style={{
+                      backgroundColor: `hsl(150 50% ${lightness}%)`,
+                      color: lightness < 34.3 ? "#fff" : "#000",
+                    }}
+                  >
+                    <span className="rank" aria-label={`Priorité ${index + 1}`}>
+                      {index + 1}
                     </span>
-                    <span>
-                      <small>Attente</small>
-                      <strong>{clock(row.waiting)}</strong>
+                    <span className="rank-number">{row.number}</span>
+                    <span className="rank-times">
+                      <span>
+                        <small>Jeu</small>
+                        <strong>{clock(row.total)}</strong>
+                      </span>
+                      <span>
+                        <small>Attente</small>
+                        <strong>{clock(row.waiting)}</strong>
+                      </span>
                     </span>
-                  </span>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ol>
             {ranking.length === 0 && <p>Personne sur le banc</p>}
           </section>

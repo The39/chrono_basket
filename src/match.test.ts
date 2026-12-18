@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { benchLightness } from "./rankingColors.ts";
 import {
   createMatch,
   selectNumber,
@@ -190,6 +191,18 @@ test("Le classement du banc privilégie le score puis l’attente", () => {
     ranking.map((p) => p.number),
     ["4", "7", "5"],
   );
+});
+
+test("La couleur du banc reflète proportionnellement les écarts de score", () => {
+  const first = benchLightness(-100, -100, 300);
+  const near = benchLightness(-90, -100, 300);
+  const middle = benchLightness(100, -100, 300);
+  const last = benchLightness(300, -100, 300);
+  assert.ok(first < near && near < middle && middle < last);
+  assert.equal(near - first, (last - first) / 40);
+  assert.equal(middle - first, (last - first) / 2);
+  assert.equal(benchLightness(-100, -100, 300), first);
+  assert.equal(benchLightness(50, 50, 50), first);
 });
 
 test("Le temps sur le terrain repart à l’entrée et exclut les pauses", () => {

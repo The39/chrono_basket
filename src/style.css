@@ -533,6 +533,22 @@ input {
   font-size: 10px;
   text-align: right;
 }
+.bench-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: -2px 0 9px;
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.bench-gradient {
+  flex: 1;
+  min-width: 20px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, hsl(150 50% 20%), hsl(150 50% 80%));
+}
 .ranking ol,
 .ranking ul {
   display: grid;
@@ -568,15 +584,20 @@ input {
   font-weight: 800;
 }
 .ranking .top-priority {
-  border-color: #f47a3845;
-  background: #f47a3810;
+  border-color: #ffffff60;
 }
 .ranking .top-priority .rank {
   background: var(--accent);
   color: #20140e;
 }
-.ranking .top-priority .rank-number {
-  color: #ffb184;
+.ranking .bench-entry:not(.top-priority) .rank {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.ranking .bench-entry .rank-times small,
+.ranking .bench-entry .rank-times strong {
+  color: inherit;
 }
 .rank-number {
   font: 700 22px/1 var(--display);
