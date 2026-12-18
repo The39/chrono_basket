@@ -721,6 +721,11 @@ tr > :last-child {
 tr > :first-child {
   left: 0;
 }
+.results tbody tr > :first-child,
+.results tbody tr > :last-child {
+  background: inherit;
+  color: inherit;
+}
 @media (hover: hover) {
   .grid button:not(:disabled):hover,
   .other:hover,

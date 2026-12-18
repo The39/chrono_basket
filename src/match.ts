@@ -234,6 +234,14 @@ export function benchScore(row: { total: number; waiting: number }): number {
   return row.total - 0.5 * row.waiting;
 }
 
+export function resultsRanking<T extends { number: string; total: number }>(
+  rows: T[],
+): T[] {
+  return [...rows].sort(
+    (a, b) => b.total - a.total || Number(a.number) - Number(b.number),
+  );
+}
+
 export function benchRanking<
   T extends { number: string; active: boolean; total: number; waiting: number },
 >(rows: T[]): T[] {

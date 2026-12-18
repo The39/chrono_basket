@@ -13,6 +13,7 @@ import {
   scoreboard,
   benchRanking,
   courtRanking,
+  resultsRanking,
   restore,
   clock,
   periodName,
@@ -212,6 +213,24 @@ test("La couleur du terrain suit les écarts de temps total, indépendamment du 
   assert.equal(colors[0], colors[3]);
   assert.equal(colors[0]! - colors[2]!, (colors[1]! - colors[2]!) / 3);
   assert.equal(courtLightness(100, [{ total: 100 }]), colors[2]);
+});
+
+test("Le bilan classe les temps totaux décroissants, puis les numéros croissants", () => {
+  const rows = [
+    { number: "12", total: 300 },
+    { number: "4", total: 100 },
+    { number: "9", total: 300 },
+    { number: "5", total: 0 },
+  ];
+  assert.deepEqual(
+    resultsRanking(rows).map((row) => row.number),
+    ["9", "12", "4", "5"],
+  );
+  assert.deepEqual(
+    rows.map((row) => row.number),
+    ["12", "4", "9", "5"],
+  );
+  assert.deepEqual(resultsRanking([]), []);
 });
 
 test("Le temps sur le terrain repart à l’entrée et exclut les pauses", () => {

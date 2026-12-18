@@ -8,6 +8,7 @@ import {
   elapsed,
   periodName,
   recentEntryLimit,
+  resultsRanking,
   scoreboard,
   type Match,
 } from "./match.ts";
@@ -209,6 +210,7 @@ export function Live({
 }
 
 export function Results({ game }: { game: Match }) {
+  const rows = resultsRanking(scoreboard(game, 0));
   return (
     <div className="scroll">
       <table aria-label="Temps de jeu par période et total">
@@ -224,15 +226,24 @@ export function Results({ game }: { game: Match }) {
           </tr>
         </thead>
         <tbody>
-          {scoreboard(game, 0).map((row) => (
-            <tr key={row.number}>
-              <th scope="row">{row.number}</th>
-              {row.times.map((t, i) => (
-                <td key={i}>{clock(t)}</td>
-              ))}
-              <td>{clock(row.total)}</td>
-            </tr>
-          ))}
+          {rows.map((row) => {
+            const lightness = courtLightness(row.total, rows);
+            return (
+              <tr
+                key={row.number}
+                style={{
+                  backgroundColor: `hsl(215 65% ${lightness}%)`,
+                  color: lightness < 51 ? "#fff" : "#000",
+                }}
+              >
+                <th scope="row">{row.number}</th>
+                {row.times.map((t, i) => (
+                  <td key={i}>{clock(t)}</td>
+                ))}
+                <td>{clock(row.total)}</td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
