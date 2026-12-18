@@ -14,6 +14,7 @@ import {
 type LiveProps = {
   game: Match;
   frozenAt: number | null;
+  fullNotice: number;
   onToggle: (number: string) => void;
   onPause: () => void;
   onResume: () => void;
@@ -23,6 +24,7 @@ type LiveProps = {
 export function Live({
   game,
   frozenAt,
+  fullNotice,
   onToggle,
   onPause,
   onResume,
@@ -51,7 +53,16 @@ export function Live({
           <div className="eyebrow">{paused ? "En pause" : "En jeu"}</div>
           <h1>{periodName(game.periods.length)}</h1>
         </div>
-        <div className="elapsed">{clock(elapsed(game, now))}</div>
+        <div className="timer-controls">
+          <div className="elapsed">{clock(elapsed(game, now))}</div>
+          <button
+            className="pause-button"
+            onClick={paused ? onResume : onPause}
+          >
+            {paused ? <Play /> : <Pause />}
+            {paused ? "Redémarrer" : "Pause"}
+          </button>
+        </div>
       </div>
       <div className="row stats">
         <span>Temps total joué</span>
@@ -59,8 +70,14 @@ export function Live({
           {active} / 5 sur le terrain
         </span>
       </div>
-      <div className="live-content">
+      <div className={`live-content ${rows.length <= 10 ? "up-to-ten" : ""}`}>
         <div className={`grid players ${rows.length > 12 ? "compact" : ""}`}>
+          {fullNotice > 0 && (
+            <div key={fullNotice} className="full-notice" role="alert">
+              <strong>5 joueurs déjà sur le terrain</strong>
+              <p>Fais sortir un joueur avant d’en faire entrer un autre.</p>
+            </div>
+          )}
           {rows.map((row) => (
             <button
               key={row.number}
@@ -142,13 +159,6 @@ export function Live({
               </ul>
             </section>
           )}
-          <button
-            className="secondary pause-button"
-            onClick={paused ? onResume : onPause}
-          >
-            {paused ? <Play /> : <Pause />}
-            {paused ? "Redémarrer" : "Pause"}
-          </button>
         </aside>
       </div>
       <div className="controls">{children}</div>

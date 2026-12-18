@@ -42,8 +42,7 @@ import ball from "./ball.webp";
 
 const key = "basket-chrono:v1";
 const common = Array.from({ length: 16 }, (_, i) => String(i + 4));
-type Modal =
-  "help" | "number" | "reset" | "finish" | "full" | { stopAt: number };
+type Modal = "help" | "number" | "reset" | "finish" | { stopAt: number };
 
 function load() {
   try {
@@ -132,11 +131,11 @@ function Header({
           </button>
           <button
             className="reset-button"
-            aria-label="Recommencer le match"
+            aria-label="New match"
             onClick={onReset}
           >
             <RotateCcw size={17} />
-            <span className="reset-label">Recommencer</span>
+            <span className="reset-label">New match</span>
           </button>
         </div>
       </div>
@@ -331,11 +330,18 @@ function Selection({
 export default function App() {
   const [{ game, warning }, setState] = useState(load);
   const [modal, show] = useState<Modal | null>(null);
+  const [fullNotice, setFullNotice] = useState(0);
   const close = () => show(null);
   const count = game.periods.length;
   const finished = game.phase === "finished";
   const live = game.phase === "live";
   const endLabel = count > 4 ? "Fin de la prolongation" : "Fin du quart";
+
+  useEffect(() => {
+    if (!fullNotice) return;
+    const timer = window.setTimeout(() => setFullNotice(0), 2000);
+    return () => window.clearTimeout(timer);
+  }, [fullNotice]);
 
   function apply(next: Match) {
     let message = "";
@@ -362,9 +368,10 @@ export default function App() {
           <Live
             game={game}
             frozenAt={modal && typeof modal === "object" ? modal.stopAt : null}
+            fullNotice={fullNotice}
             onToggle={(n) => {
               if (canToggle(game, n)) apply(toggle(game, n, Date.now()));
-              else show("full");
+              else setFullNotice((notice) => notice + 1);
             }}
             onPause={() => apply(pause(game, Date.now()))}
             onResume={() => apply(resume(game, Date.now()))}
@@ -475,14 +482,6 @@ export default function App() {
       {modal === "number" && (
         <Dialog title="Autre numéro" close={close}>
           <NumberForm game={game} add={(n) => apply(selectNumber(game, n))} />
-        </Dialog>
-      )}
-      {modal === "full" && (
-        <Dialog title="5 Joueurs déjà sur le terrain" close={close}>
-          <p>Fais sortir un joueur avant d’en faire entrer un autre.</p>
-          <button className="primary" onClick={close}>
-            Compris
-          </button>
         </Dialog>
       )}
       {modal === "reset" && (
