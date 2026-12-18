@@ -617,8 +617,14 @@ input {
   min-width: 0;
   text-align: right;
 }
+.ranking .court-entry {
+  grid-template-columns: 20px max-content minmax(0, 1fr);
+  column-gap: 4px;
+}
 .court-entry .rank-times {
-  grid-column: 2 / -1;
+  grid-column: 3;
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr) max-content;
 }
 .rank-times > span {
   display: grid;
@@ -637,7 +643,8 @@ input {
   line-height: 1.2;
 }
 .recent-badge {
-  grid-column: 2 / -1;
+  grid-column: 2;
+  grid-row: 1;
   justify-self: start;
   padding: 3px 7px;
   border-radius: 999px;
@@ -646,6 +653,7 @@ input {
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 .ranking > .ranking-group > p {
   margin: 8px 0 0;
