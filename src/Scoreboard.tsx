@@ -134,15 +134,19 @@ export function Live({
                     <span className="rank" aria-label={`Priorité ${index + 1}`}>
                       {index + 1}
                     </span>
-                    <span className="rank-number">{row.number}</span>
-                    {row.name && <span className="rank-name">{row.name}</span>}
+                    <span className="rank-identity">
+                      <span className="rank-number">{row.number}</span>
+                      {row.name && (
+                        <span className="rank-name">{row.name}</span>
+                      )}
+                    </span>
                     <span className="rank-times">
                       <span>
-                        <small>Jeu</small>
+                        <small>Temps de jeu total</small>
                         <strong>{clock(row.total)}</strong>
                       </span>
                       <span>
-                        <small>Attente</small>
+                        <small>Attente sans jeu</small>
                         <strong>{clock(row.waiting)}</strong>
                       </span>
                     </span>
@@ -184,17 +188,19 @@ export function Live({
                         color: lightness < 54 ? "#fff" : "#000",
                       }}
                     >
-                      <span className="rank-number">{row.number}</span>
-                      {row.name && (
-                        <span className="rank-name">{row.name}</span>
-                      )}
+                      <span className="rank-identity">
+                        <span className="rank-number">{row.number}</span>
+                        {row.name && (
+                          <span className="rank-name">{row.name}</span>
+                        )}
+                      </span>
                       <span className="rank-times">
                         <span>
-                          <small>Jeu</small>
+                          <small>Temps de jeu total</small>
                           <strong>{clock(row.total)}</strong>
                         </span>
                         <span>
-                          <small>Sur le terrain</small>
+                          <small>Sur le terrain depuis</small>
                           <strong>{clock(row.onCourt)}</strong>
                         </span>
                       </span>

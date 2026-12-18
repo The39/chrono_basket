@@ -629,11 +629,11 @@ input {
 }
 .ranking li {
   display: grid;
-  grid-template-columns: 24px 28px minmax(0, 1fr);
+  grid-template-columns: 24px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 9px;
+  padding: 10px 12px;
   border: 1px solid #ffffff0b;
   border-radius: 11px;
   background: #ffffff06;
@@ -674,27 +674,37 @@ input {
 .rank-number {
   font: 700 22px/1 var(--display);
 }
+.rank-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  grid-column: 2;
+  grid-row: 1;
+}
 .rank-times {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
   min-width: 0;
-  text-align: right;
-  grid-column: 3;
-  grid-row: 1;
-}
-.rank-name {
-  grid-column: 2 / -1;
+  text-align: center;
+  grid-column: 1 / -1;
   grid-row: 2;
 }
+.rank-name {
+  min-width: 0;
+  font: 700 22px/1 var(--display);
+}
 .ranking .court-entry {
-  grid-template-columns: 20px max-content minmax(0, 1fr);
-  column-gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 7px;
+}
+.ranking .court-entry .rank-identity {
+  grid-column: 1;
 }
 .court-entry .rank-times {
-  grid-column: 3;
-  grid-row: 1;
-  grid-template-columns: minmax(0, 1fr) max-content;
+  grid-column: 1;
+  grid-row: 2;
 }
 .rank-times > span {
   display: grid;
@@ -705,7 +715,7 @@ input {
   color: var(--muted);
   font-size: 9px;
   line-height: 1.2;
-  white-space: nowrap;
+  white-space: normal;
 }
 .rank-times strong {
   color: #eaf0f7;
@@ -713,9 +723,9 @@ input {
   line-height: 1.2;
 }
 .recent-badge {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: start;
+  grid-column: 1;
+  grid-row: 3;
+  justify-self: center;
   padding: 3px 7px;
   border-radius: 999px;
   background: #493a22;
@@ -953,7 +963,7 @@ tr > :first-child {
     margin-top: 4px;
   }
   .up-to-ten .ranking li {
-    padding: 0;
+    padding: 3px 6px;
   }
   .up-to-ten .rank-times {
     line-height: 1;
@@ -979,7 +989,7 @@ tr > :first-child {
   }
   .ranking li {
     gap: 8px;
-    padding: 9px;
+    padding: 9px 12px;
   }
   .ranking li + li {
     margin-top: 0;
@@ -996,6 +1006,9 @@ tr > :first-child {
     font-size: 11px;
   }
   .rank-number {
+    font-size: 20px;
+  }
+  .rank-name {
     font-size: 20px;
   }
   .rank-times {
