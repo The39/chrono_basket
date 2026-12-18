@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { benchLightness } from "./rankingColors.ts";
+import { benchLightness, courtLightness } from "./rankingColors.ts";
 import {
   createMatch,
   selectNumber,
@@ -203,6 +203,15 @@ test("La couleur du banc reflète proportionnellement les écarts de score", () 
   assert.equal(middle - first, (last - first) / 2);
   assert.equal(benchLightness(-100, -100, 300), first);
   assert.equal(benchLightness(50, 50, 50), first);
+});
+
+test("La couleur du terrain suit les écarts de temps total, indépendamment du classement", () => {
+  const rows = [{ total: 300 }, { total: 100 }, { total: 400 }, { total: 300 }];
+  const colors = rows.map((row) => courtLightness(row.total, rows));
+  assert.ok(colors[2]! < colors[0]! && colors[0]! < colors[1]!);
+  assert.equal(colors[0], colors[3]);
+  assert.equal(colors[0]! - colors[2]!, (colors[1]! - colors[2]!) / 3);
+  assert.equal(courtLightness(100, [{ total: 100 }]), colors[2]);
 });
 
 test("Le temps sur le terrain repart à l’entrée et exclut les pauses", () => {

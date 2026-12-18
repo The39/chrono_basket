@@ -11,7 +11,7 @@ import {
   scoreboard,
   type Match,
 } from "./match.ts";
-import { benchLightness } from "./rankingColors.ts";
+import { benchLightness, courtLightness } from "./rankingColors.ts";
 
 type LiveProps = {
   game: Match;
@@ -158,28 +158,46 @@ export function Live({
                 <h3 id="court-ranking-title">Terrain</h3>
                 <span>Priorité de sortie</span>
               </div>
+              {onCourt.length > 1 && (
+                <div
+                  className="bench-legend"
+                  role="img"
+                  aria-label="Rouge foncé : temps de jeu total plus élevé. Rouge clair : temps de jeu total moins élevé. L’ordre tient aussi compte des entrées récentes."
+                >
+                  <span>Temps total élevé</span>
+                  <span className="court-gradient" />
+                  <span>Temps total faible</span>
+                </div>
+              )}
               <ul>
-                {onCourt.map((row) => (
-                  <li
-                    key={row.number}
-                    className={`court-entry ${row.onCourt < recentEntryLimit ? "recent-entry" : ""}`}
-                  >
-                    <span className="rank-number">{row.number}</span>
-                    <span className="rank-times">
-                      <span>
-                        <small>Jeu</small>
-                        <strong>{clock(row.total)}</strong>
+                {onCourt.map((row) => {
+                  const lightness = courtLightness(row.total, onCourt);
+                  return (
+                    <li
+                      key={row.number}
+                      className={`court-entry ${row.onCourt < recentEntryLimit ? "recent-entry" : ""}`}
+                      style={{
+                        backgroundColor: `hsl(0 50% ${lightness}%)`,
+                        color: lightness < 54 ? "#fff" : "#000",
+                      }}
+                    >
+                      <span className="rank-number">{row.number}</span>
+                      <span className="rank-times">
+                        <span>
+                          <small>Jeu</small>
+                          <strong>{clock(row.total)}</strong>
+                        </span>
+                        <span>
+                          <small>Sur le terrain</small>
+                          <strong>{clock(row.onCourt)}</strong>
+                        </span>
                       </span>
-                      <span>
-                        <small>Sur le terrain</small>
-                        <strong>{clock(row.onCourt)}</strong>
-                      </span>
-                    </span>
-                    {row.onCourt < recentEntryLimit && (
-                      <span className="recent-badge">Entrée récente</span>
-                    )}
-                  </li>
-                ))}
+                      {row.onCourt < recentEntryLimit && (
+                        <span className="recent-badge">Entrée récente</span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           )}

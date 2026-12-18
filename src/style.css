@@ -542,12 +542,18 @@ input {
   font-size: 9px;
   white-space: nowrap;
 }
-.bench-gradient {
+.bench-gradient,
+.court-gradient {
   flex: 1;
   min-width: 20px;
   height: 3px;
   border-radius: 999px;
+}
+.bench-gradient {
   background: linear-gradient(90deg, hsl(150 50% 20%), hsl(150 50% 80%));
+}
+.court-gradient {
+  background: linear-gradient(90deg, hsl(0 50% 20%), hsl(0 50% 80%));
 }
 .ranking ol,
 .ranking ul {
@@ -596,7 +602,9 @@ input {
   border: 1px solid currentColor;
 }
 .ranking .bench-entry .rank-times small,
-.ranking .bench-entry .rank-times strong {
+.ranking .bench-entry .rank-times strong,
+.ranking .court-entry .rank-times small,
+.ranking .court-entry .rank-times strong {
   color: inherit;
 }
 .rank-number {
