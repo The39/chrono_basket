@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   back,
+  addPlayer,
   canToggle,
   clock,
   createMatch,
@@ -27,6 +28,7 @@ import {
   elapsed,
   pause,
   periodName,
+  playerNames,
   prepare,
   restore,
   resume,
@@ -42,7 +44,13 @@ import ball from "./ball.webp";
 
 const key = "basket-chrono:v1";
 const common = Array.from({ length: 16 }, (_, i) => String(i + 4));
-type Modal = "help" | "number" | "reset" | "finish" | { stopAt: number };
+type Modal =
+  | "help"
+  | "number"
+  | "reset"
+  | "finish"
+  | { stopAt: number }
+  | { number: string };
 
 function load() {
   try {
@@ -216,10 +224,12 @@ function Selection({
   game,
   apply,
   add,
+  chooseName,
 }: {
   game: Match;
   apply: (game: Match) => void;
   add: () => void;
+  chooseName: (number: string) => void;
 }) {
   const setup = game.phase === "roster";
   const period = game.periods.length + 1;
@@ -261,7 +271,7 @@ function Selection({
         </div>
         <p>
           {setup
-            ? "Sélectionne les numéros des joueurs présents."
+            ? "Sélectionne les numéros des joueurs présents et associe un prénom à chacun."
             : "Choisis les cinq joueurs qui commencent cette période."}
         </p>
         <div className={`grid ${setup ? "roster" : "lineup"}`}>
@@ -272,9 +282,16 @@ function Selection({
                 key={n}
                 aria-pressed={selected}
                 disabled={!setup && count === 5 && !selected}
-                onClick={() => apply(selectNumber(game, n))}
+                onClick={() =>
+                  setup && !selected
+                    ? chooseName(n)
+                    : apply(selectNumber(game, n))
+                }
               >
-                {n}
+                <span>{n}</span>
+                {game.names[n] && (
+                  <span className="player-name">{game.names[n]}</span>
+                )}
                 {selected && <Check size={15} strokeWidth={3} />}
               </button>
             );
@@ -330,6 +347,7 @@ function Selection({
 export default function App() {
   const [{ game, warning }, setState] = useState(load);
   const [modal, show] = useState<Modal | null>(null);
+  const [page, setPage] = useState<"match" | "players">("match");
   const [fullNotice, setFullNotice] = useState(0);
   const close = () => show(null);
   const count = game.periods.length;
@@ -361,13 +379,46 @@ export default function App() {
     <>
       <Header onHelp={() => show("help")} onReset={() => show("reset")} />
       <main className="wrap">
+        <nav className="tabs" aria-label="Navigation principale">
+          <button
+            aria-current={page === "match" ? "page" : undefined}
+            onClick={() => setPage("match")}
+          >
+            Match
+          </button>
+          <button
+            aria-current={page === "players" ? "page" : undefined}
+            onClick={() => setPage("players")}
+          >
+            Joueurs
+          </button>
+        </nav>
         {warning && <p role="alert">{warning}</p>}
-        {game.phase === "roster" || game.phase === "lineup" ? (
-          <Selection game={game} apply={apply} add={() => show("number")} />
+        {page === "players" ? (
+          <section className="panel player-list">
+            <h1>Joueurs</h1>
+            <p>Prénoms disponibles pour composer l’effectif du match.</p>
+            <ul>
+              {playerNames.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </section>
+        ) : game.phase === "roster" || game.phase === "lineup" ? (
+          <Selection
+            game={game}
+            apply={apply}
+            add={() => show("number")}
+            chooseName={(number) => show({ number })}
+          />
         ) : live ? (
           <Live
             game={game}
-            frozenAt={modal && typeof modal === "object" ? modal.stopAt : null}
+            frozenAt={
+              modal && typeof modal === "object" && "stopAt" in modal
+                ? modal.stopAt
+                : null
+            }
             fullNotice={fullNotice}
             onToggle={(n) => {
               if (canToggle(game, n)) apply(toggle(game, n, Date.now()));
@@ -458,8 +509,9 @@ export default function App() {
       {modal === "help" && (
         <Dialog title="Mode d’emploi" close={close}>
           <p>
-            <strong>Avant le match.</strong> Sélectionne les maillots présents,
-            puis le cinq de départ. Lance le quart au coup d’envoi.
+            <strong>Avant le match.</strong> Sélectionne les maillots présents
+            et associe un prénom à chacun, puis choisis le cinq de départ. Lance
+            le quart au coup d’envoi.
           </p>
           <p>
             <strong>En jeu.</strong> Touche un numéro pour faire entrer ou
@@ -481,7 +533,28 @@ export default function App() {
       )}
       {modal === "number" && (
         <Dialog title="Autre numéro" close={close}>
-          <NumberForm game={game} add={(n) => apply(selectNumber(game, n))} />
+          <NumberForm game={game} add={(number) => show({ number })} />
+        </Dialog>
+      )}
+      {modal && typeof modal === "object" && "number" in modal && (
+        <Dialog title={`Prénom du numéro ${modal.number}`} close={close}>
+          <p>Choisis un prénom disponible pour ce numéro.</p>
+          <div className="name-options">
+            {playerNames
+              .filter((name) => !Object.values(game.names).includes(name))
+              .map((name) => (
+                <button
+                  key={name}
+                  className="secondary"
+                  onClick={() => apply(addPlayer(game, modal.number, name))}
+                >
+                  {name}
+                </button>
+              ))}
+          </div>
+          {Object.keys(game.names).length === playerNames.length && (
+            <p>Tous les prénoms sont déjà associés à un numéro.</p>
+          )}
         </Dialog>
       )}
       {modal === "reset" && (
@@ -490,12 +563,18 @@ export default function App() {
             Le match actuel et ses temps de jeu seront supprimés de ce
             téléphone.
           </p>
-          <button className="primary" onClick={() => apply(createMatch())}>
+          <button
+            className="primary"
+            onClick={() => {
+              setPage("match");
+              apply(createMatch());
+            }}
+          >
             Effacer et recommencer
           </button>
         </Dialog>
       )}
-      {modal && typeof modal === "object" && (
+      {modal && typeof modal === "object" && "stopAt" in modal && (
         <Dialog title={endLabel} close={close}>
           <p>
             Arrêter les compteurs à {clock(elapsed(game, modal.stopAt))} et

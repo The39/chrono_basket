@@ -11,13 +11,30 @@ type Period = {
 export type Match = {
   phase: "roster" | "lineup" | "live" | "break" | "finished";
   roster: string[];
+  names: Record<string, string>;
   selected: string[];
   periods: Period[];
 };
 
+export const playerNames = [
+  "Célestin",
+  "Nolan",
+  "Gabin",
+  "Nolann",
+  "Arthur",
+  "Théo",
+  "Enoha",
+  "Lhorys",
+  "Adriano",
+  "Pierre",
+  "Nicolas",
+  "Jules",
+];
+
 export const createMatch = (): Match => ({
   phase: "roster",
   roster: [],
+  names: {},
   selected: [],
   periods: [],
 });
@@ -45,12 +62,28 @@ function selectStoredNumber(game: Match, number: string): Match {
   const updated = list.includes(number)
     ? list.filter((n) => n !== number)
     : [...list, number];
+  if (field === "roster" && list.includes(number)) {
+    const names = { ...game.names };
+    delete names[number];
+    return { ...game, roster: updated, names };
+  }
   return { ...game, [field]: updated };
 }
 
 export function selectNumber(game: Match, number: string): Match {
   check(isNumber(number));
   return selectStoredNumber(game, number);
+}
+
+export function addPlayer(game: Match, number: string, name: string): Match {
+  check(
+    game.phase === "roster" &&
+      !game.roster.includes(number) &&
+      playerNames.includes(name) &&
+      !Object.values(game.names).includes(name),
+  );
+  const updated = selectNumber(game, number);
+  return { ...updated, names: { ...updated.names, [number]: name } };
 }
 
 export function prepare(game: Match): Match {
@@ -221,6 +254,7 @@ export function scoreboard(game: Match, now: number) {
     });
     return {
       number,
+      name: game.names[number],
       times,
       active,
       total: times.reduce((a, b) => a + b, 0),
@@ -333,5 +367,22 @@ export function restore(raw: string): Match {
   else check(data.selected.length === 0);
   if (data.phase === "finished") game = finish(game);
   check(game.phase === data.phase);
+  if (data.names !== undefined) {
+    check(
+      data.names !== null &&
+        typeof data.names === "object" &&
+        !Array.isArray(data.names),
+    );
+    const names = Object.entries(data.names);
+    check(
+      names.every(
+        ([number, name]) =>
+          game.roster.includes(number) &&
+          typeof name === "string" &&
+          playerNames.includes(name),
+      ) && new Set(names.map(([, name]) => name)).size === names.length,
+    );
+    game = { ...game, names: Object.fromEntries(names) };
+  }
   return game;
 }

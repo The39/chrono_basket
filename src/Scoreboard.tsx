@@ -89,6 +89,7 @@ export function Live({
             >
               <span className="status">{row.active ? "Terrain" : "Banc"}</span>
               <b>{row.number}</b>
+              {row.name && <span className="player-name">{row.name}</span>}
               <span className="time">{clock(row.total)}</span>
             </button>
           ))}
@@ -134,6 +135,7 @@ export function Live({
                       {index + 1}
                     </span>
                     <span className="rank-number">{row.number}</span>
+                    {row.name && <span className="rank-name">{row.name}</span>}
                     <span className="rank-times">
                       <span>
                         <small>Jeu</small>
@@ -183,6 +185,9 @@ export function Live({
                       }}
                     >
                       <span className="rank-number">{row.number}</span>
+                      {row.name && (
+                        <span className="rank-name">{row.name}</span>
+                      )}
                       <span className="rank-times">
                         <span>
                           <small>Jeu</small>
@@ -236,7 +241,10 @@ export function Results({ game }: { game: Match }) {
                   color: lightness < 51 ? "#fff" : "#000",
                 }}
               >
-                <th scope="row">{row.number}</th>
+                <th scope="row">
+                  {row.number}
+                  {row.name && <span className="result-name">{row.name}</span>}
+                </th>
                 {row.times.map((t, i) => (
                   <td key={i}>{clock(t)}</td>
                 ))}

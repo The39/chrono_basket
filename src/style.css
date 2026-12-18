@@ -77,6 +77,43 @@ svg {
 main {
   padding-bottom: max(32px, env(safe-area-inset-bottom));
 }
+.tabs {
+  display: flex;
+  gap: 8px;
+  padding-top: 16px;
+}
+.tabs button {
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+}
+.tabs button[aria-current="page"] {
+  background: var(--panel-raised);
+  border-color: var(--accent);
+  color: #fff;
+}
+.player-list {
+  margin-top: 24px;
+}
+.player-list h1 {
+  font-size: 48px;
+}
+.player-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 20px 0 0;
+  list-style: none;
+}
+.player-list li {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-raised);
+}
 .row,
 .actions,
 .brand,
@@ -277,6 +314,23 @@ label {
   border: 1px solid #3a4b60;
   box-shadow: 0 3px 4px #0002;
 }
+.roster button,
+.lineup button {
+  flex-direction: column;
+  gap: 2px;
+}
+.player-name,
+.result-name,
+.rank-name {
+  font:
+    800 11px/1.1 "Manrope Variable",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.result-name {
+  display: block;
+  margin-top: 3px;
+}
 .grid button svg {
   position: absolute;
   right: 5px;
@@ -384,6 +438,16 @@ dialog .primary,
 dialog .secondary {
   margin-top: 18px;
   width: 100%;
+}
+.name-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+dialog .name-options .secondary {
+  min-height: 48px;
+  margin: 0;
 }
 input {
   display: block;
@@ -616,6 +680,12 @@ input {
   gap: 4px;
   min-width: 0;
   text-align: right;
+  grid-column: 3;
+  grid-row: 1;
+}
+.rank-name {
+  grid-column: 2 / -1;
+  grid-row: 2;
 }
 .ranking .court-entry {
   grid-template-columns: 20px max-content minmax(0, 1fr);
@@ -862,7 +932,7 @@ tr > :first-child {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .up-to-ten .players button {
-    height: clamp(48px, calc((100dvh - 361px) / 5), 120px);
+    height: clamp(64px, calc((100dvh - 361px) / 5), 120px);
     gap: 2px;
   }
   .up-to-ten .players b {
@@ -1148,14 +1218,14 @@ tr > :first-child {
   .live:has(.up-to-ten) {
     display: flex;
     flex-direction: column;
-    min-height: calc(100dvh - 66px - env(safe-area-inset-top));
+    min-height: calc(100dvh - 124px - env(safe-area-inset-top));
   }
   .live-content.up-to-ten {
     flex: 1;
     align-items: stretch;
   }
   .up-to-ten .grid.players {
-    grid-auto-rows: minmax(48px, 1fr);
+    grid-auto-rows: minmax(64px, 1fr);
   }
   .up-to-ten .players button {
     height: 100%;

@@ -21,12 +21,46 @@ import {
   pause,
   resume,
   elapsed,
+  addPlayer,
+  playerNames,
 } from "./match.ts";
 
 const five = ["4", "5", "7", "8", "9"];
 const roster = [...five, "12"].reduce(selectNumber, createMatch());
 const ready = five.reduce(selectNumber, prepare(roster));
 const live = start(ready, 1000);
+
+test("Un prénom ne peut être attribué qu’une fois et redevient disponible après retrait", () => {
+  let game = addPlayer(createMatch(), "4", "Célestin");
+  assert.throws(() => addPlayer(game, "5", "Célestin"));
+  assert.throws(() => addPlayer(game, "4", "Nolan"));
+  assert.throws(() => addPlayer(game, "5", "Inconnu"));
+  game = selectNumber(game, "4");
+  assert.deepEqual(game.names, {});
+  game = addPlayer(game, "5", "Célestin");
+  assert.equal(game.names["5"], "Célestin");
+  assert.equal(playerNames.length, 12);
+});
+
+test("Les prénoms persistent pendant le match et les anciennes sauvegardes restent lisibles", () => {
+  const named = addPlayer(roster, "13", "Nolann");
+  const running = start(five.reduce(selectNumber, prepare(named)), 1000);
+  assert.equal(restore(JSON.stringify(running)).names["13"], "Nolann");
+  const old = JSON.parse(JSON.stringify(live));
+  delete old.names;
+  assert.deepEqual(restore(JSON.stringify(old)).names, {});
+  assert.throws(() =>
+    restore(
+      JSON.stringify({ ...named, names: { "13": "Nolann", "4": "Nolann" } }),
+    ),
+  );
+  assert.throws(() =>
+    restore(JSON.stringify({ ...named, names: { "99": "Nolan" } })),
+  );
+  assert.throws(() =>
+    restore(JSON.stringify({ ...named, names: { "13": "Inconnu" } })),
+  );
+});
 
 test("Les nouveaux numéros de maillot vont de 4 à 99", () => {
   for (const number of ["00", "0", "1", "2", "3", "100"]) {
