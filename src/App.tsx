@@ -32,6 +32,7 @@ import {
   prepare,
   restore,
   resume,
+  scoreboard,
   selectNumber,
   start,
   stop,
@@ -45,7 +46,6 @@ import ball from "./ball.webp";
 
 const key = "basket-chrono:v1";
 const common = Array.from({ length: 16 }, (_, i) => String(i + 4));
-const AudioContextClass = window.AudioContext;
 type Modal =
   | "help"
   | "number"
@@ -53,38 +53,6 @@ type Modal =
   | "finish"
   | { stopAt: number }
   | { number: string };
-
-function playSelectionReminder() {
-  const audio = new AudioContextClass();
-  const beep = () => {
-    const oscillator = audio.createOscillator();
-    const volume = audio.createGain();
-    const now = audio.currentTime;
-    volume.gain.setValueAtTime(0.0001, now);
-    volume.gain.exponentialRampToValueAtTime(0.2, now + 0.02);
-    volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
-    oscillator.frequency.setValueAtTime(880, now);
-    oscillator.connect(volume);
-    volume.connect(audio.destination);
-    oscillator.onended = () => {
-      void audio.close();
-    };
-    oscillator.start(now);
-    oscillator.stop(now + 0.3);
-  };
-
-  if (audio.state === "suspended") {
-    void audio
-      .resume()
-      .then(beep)
-      .catch((error: unknown) => {
-        console.error("Émission du rappel sonore impossible", error);
-        void audio.close();
-      });
-  } else {
-    beep();
-  }
-}
 
 function load() {
   try {
@@ -383,22 +351,82 @@ export default function App() {
   const [modal, show] = useState<Modal | null>(null);
   const [page, setPage] = useState<"match" | "players">("match");
   const [fullNotice, setFullNotice] = useState(0);
+  const [audioWarning, setAudioWarning] = useState("");
+  const [audioRetry, setAudioRetry] = useState(0);
+  const audioRef = useRef<AudioContext | null>(null);
   const close = () => show(null);
   const count = game.periods.length;
   const finished = game.phase === "finished";
   const live = game.phase === "live";
   const endLabel = count > 4 ? "Fin de la prolongation" : "Fin du quart";
-  const selectedCount =
-    game.phase === "roster"
-      ? game.roster.length
-      : game.phase === "lineup"
-        ? game.selected.length
-        : 0;
+  const activeCount = live
+    ? scoreboard(game, Date.now()).filter((row) => row.active).length
+    : 0;
+  const paused = live && game.periods.at(-1)?.pauses.at(-1)?.end === null;
+  const stopping = !!modal && typeof modal === "object" && "stopAt" in modal;
+
+  function audioError(error: unknown) {
+    console.error("Rappel sonore indisponible", error);
+    setAudioWarning("Rappel sonore indisponible. Active le son et réessaie.");
+  }
+
+  function enableAudio() {
+    try {
+      const audio = (audioRef.current ??= new AudioContext());
+      if (audio.state === "running") {
+        setAudioWarning("");
+      } else {
+        void audio
+          .resume()
+          .then(() => {
+            if (audio.state === "running") setAudioWarning("");
+            else audioError(new Error("Le son est suspendu."));
+          })
+          .catch(audioError);
+      }
+    } catch (error) {
+      audioError(error);
+    }
+  }
 
   useEffect(() => {
-    if (game.phase !== "roster" && game.phase !== "lineup") return;
-    return scheduleSelectionReminder(selectedCount, playSelectionReminder);
-  }, [game.phase, selectedCount]);
+    if (!live || paused || stopping) return;
+    return scheduleSelectionReminder(activeCount, () => {
+      const audio = audioRef.current;
+      if (!audio || audio.state !== "running") {
+        setAudioWarning(
+          "Rappel sonore indisponible. Active le son et réessaie.",
+        );
+        return;
+      }
+      try {
+        const oscillator = audio.createOscillator();
+        const volume = audio.createGain();
+        const now = audio.currentTime;
+        volume.gain.setValueAtTime(0.0001, now);
+        volume.gain.exponentialRampToValueAtTime(0.2, now + 0.02);
+        volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+        oscillator.frequency.setValueAtTime(880, now);
+        oscillator.connect(volume);
+        volume.connect(audio.destination);
+        oscillator.start(now);
+        oscillator.stop(now + 0.3);
+      } catch (error) {
+        audioError(error);
+      }
+    });
+  }, [activeCount, live, paused, stopping, audioRetry]);
+
+  useEffect(
+    () => () => {
+      const audio = audioRef.current;
+      if (audio)
+        void audio.close().catch((error: unknown) => {
+          console.error("Fermeture du son impossible", error);
+        });
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!fullNotice) return;
@@ -407,6 +435,7 @@ export default function App() {
   }, [fullNotice]);
 
   function apply(next: Match) {
+    if (next.phase === "live") enableAudio();
     let message = "";
     try {
       localStorage.setItem(key, JSON.stringify(next));
@@ -439,6 +468,20 @@ export default function App() {
           </button>
         </nav>
         {warning && <p role="alert">{warning}</p>}
+        {live && audioWarning && (
+          <div role="alert">
+            <p>{audioWarning}</p>
+            <button
+              className="secondary"
+              onClick={() => {
+                enableAudio();
+                setAudioRetry((retry) => retry + 1);
+              }}
+            >
+              Activer le son
+            </button>
+          </div>
+        )}
         {page === "players" ? (
           <section className="panel player-list">
             <h1>Joueurs</h1>
@@ -556,14 +599,14 @@ export default function App() {
           <p>
             <strong>Avant le match.</strong> Sélectionne les maillots présents
             et associe un prénom à chacun, puis choisis le cinq de départ. Lance
-            le quart au coup d’envoi. Un bip rappelle après cinq secondes si
-            exactement quatre joueurs sont sélectionnés.
+            le quart au coup d’envoi.
           </p>
           <p>
             <strong>En jeu.</strong> Touche un numéro pour faire entrer ou
             sortir le joueur. Sors un joueur avant d’en faire entrer un autre
             lorsque cinq joueurs sont sur le terrain. « Annuler » efface le
-            dernier changement.
+            dernier changement. Un bip signale quatre joueurs sur le terrain
+            pendant cinq secondes, sauf pendant une pause.
           </p>
           <p>
             <strong>Temps réel.</strong> Les arrêts de jeu comptent, sauf si tu
