@@ -39,11 +39,13 @@ import {
   undo,
   type Match,
 } from "./match.ts";
+import { scheduleSelectionReminder } from "./selectionReminder.ts";
 import { Live, Results } from "./Scoreboard.tsx";
 import ball from "./ball.webp";
 
 const key = "basket-chrono:v1";
 const common = Array.from({ length: 16 }, (_, i) => String(i + 4));
+const AudioContextClass = window.AudioContext;
 type Modal =
   | "help"
   | "number"
@@ -51,6 +53,38 @@ type Modal =
   | "finish"
   | { stopAt: number }
   | { number: string };
+
+function playSelectionReminder() {
+  const audio = new AudioContextClass();
+  const beep = () => {
+    const oscillator = audio.createOscillator();
+    const volume = audio.createGain();
+    const now = audio.currentTime;
+    volume.gain.setValueAtTime(0.0001, now);
+    volume.gain.exponentialRampToValueAtTime(0.2, now + 0.02);
+    volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+    oscillator.frequency.setValueAtTime(880, now);
+    oscillator.connect(volume);
+    volume.connect(audio.destination);
+    oscillator.onended = () => {
+      void audio.close();
+    };
+    oscillator.start(now);
+    oscillator.stop(now + 0.3);
+  };
+
+  if (audio.state === "suspended") {
+    void audio
+      .resume()
+      .then(beep)
+      .catch((error: unknown) => {
+        console.error("Émission du rappel sonore impossible", error);
+        void audio.close();
+      });
+  } else {
+    beep();
+  }
+}
 
 function load() {
   try {
@@ -354,6 +388,17 @@ export default function App() {
   const finished = game.phase === "finished";
   const live = game.phase === "live";
   const endLabel = count > 4 ? "Fin de la prolongation" : "Fin du quart";
+  const selectedCount =
+    game.phase === "roster"
+      ? game.roster.length
+      : game.phase === "lineup"
+        ? game.selected.length
+        : 0;
+
+  useEffect(() => {
+    if (game.phase !== "roster" && game.phase !== "lineup") return;
+    return scheduleSelectionReminder(selectedCount, playSelectionReminder);
+  }, [game.phase, selectedCount]);
 
   useEffect(() => {
     if (!fullNotice) return;
@@ -511,7 +556,8 @@ export default function App() {
           <p>
             <strong>Avant le match.</strong> Sélectionne les maillots présents
             et associe un prénom à chacun, puis choisis le cinq de départ. Lance
-            le quart au coup d’envoi.
+            le quart au coup d’envoi. Un bip rappelle après cinq secondes si
+            exactement quatre joueurs sont sélectionnés.
           </p>
           <p>
             <strong>En jeu.</strong> Touche un numéro pour faire entrer ou
