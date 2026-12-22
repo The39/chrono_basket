@@ -11,7 +11,7 @@ Double-clique sur `Lancer-Basket.bat`. Choisis **1** pour ouvrir l’application
 
 ## Raccourci au gymnase
 
-Pour ne pas dépendre du PC, publie **le contenu de `dist`** sur un hébergement statique HTTPS. Les chemins sont relatifs ; un sous-dossier convient. Une fois le site en ligne, ouvre son adresse dans Chrome sur Android, puis touche **⋮ → Ajouter à l’écran d’accueil** et valide l’ajout. Le libellé peut être « Installer » ou « Créer un raccourci ». Une connexion est nécessaire pour charger la page.
+Pour ne pas dépendre du PC, publie **le contenu de `dist`** sur un hébergement statique HTTPS. Les chemins sont relatifs ; un sous-dossier convient. Une fois le site en ligne, ouvre son adresse dans Chrome sur Android, laisse-le charger une première fois, puis touche **⋮ → Ajouter à l’écran d’accueil** ou **Installer l’application** et valide l’ajout. Le libellé peut être « Installer » ou « Créer un raccourci ». Après cette première visite, la PWA peut fonctionner hors connexion grâce à son service worker. Les mises à jour publiées sont téléchargées automatiquement au prochain démarrage.
 
 ## Utilisation
 
