@@ -352,7 +352,7 @@ export default function App() {
   const [page, setPage] = useState<"match" | "players">("match");
   const [fullNotice, setFullNotice] = useState(0);
   const [audioWarning, setAudioWarning] = useState("");
-  const [audioRetry, setAudioRetry] = useState(0);
+  const [missingNotice, setMissingNotice] = useState(false);
   const audioRef = useRef<AudioContext | null>(null);
   const close = () => show(null);
   const count = game.periods.length;
@@ -364,6 +364,7 @@ export default function App() {
     : 0;
   const paused = live && game.periods.at(-1)?.pauses.at(-1)?.end === null;
   const stopping = !!modal && typeof modal === "object" && "stopAt" in modal;
+  const remindMissing = live && !paused && !stopping && activeCount < 5;
 
   function audioError(error: unknown) {
     console.error("Rappel sonore indisponible", error);
@@ -390,8 +391,12 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!live || paused || stopping) return;
-    return scheduleSelectionReminder(activeCount, () => {
+    if (!remindMissing) {
+      setMissingNotice(false);
+      return;
+    }
+    return scheduleSelectionReminder(() => {
+      setMissingNotice(true);
       const audio = audioRef.current;
       if (!audio || audio.state !== "running") {
         setAudioWarning(
@@ -415,7 +420,7 @@ export default function App() {
         audioError(error);
       }
     });
-  }, [activeCount, live, paused, stopping, audioRetry]);
+  }, [remindMissing]);
 
   useEffect(
     () => () => {
@@ -471,15 +476,15 @@ export default function App() {
         {live && audioWarning && (
           <div role="alert">
             <p>{audioWarning}</p>
-            <button
-              className="secondary"
-              onClick={() => {
-                enableAudio();
-                setAudioRetry((retry) => retry + 1);
-              }}
-            >
+            <button className="secondary" onClick={enableAudio}>
               Activer le son
             </button>
+          </div>
+        )}
+        {remindMissing && missingNotice && (
+          <div className="missing-notice" role="alert">
+            Il manque {5 - activeCount} joueur{activeCount < 4 ? "s" : ""} sur
+            le terrain.
           </div>
         )}
         {page === "players" ? (

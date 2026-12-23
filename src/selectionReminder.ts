@@ -1,9 +1,9 @@
-export function scheduleSelectionReminder(
-  selectedCount: number,
-  remind: () => void,
-): () => void {
-  if (selectedCount !== 4) return () => {};
-
-  const timer = setTimeout(remind, 5000);
+export function scheduleSelectionReminder(remind: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout>;
+  const repeat = () => {
+    remind();
+    timer = setTimeout(repeat, 3000);
+  };
+  timer = setTimeout(repeat, 4000);
   return () => clearTimeout(timer);
 }

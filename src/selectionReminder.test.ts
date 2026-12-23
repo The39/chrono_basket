@@ -2,33 +2,33 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scheduleSelectionReminder } from "./selectionReminder.ts";
 
-test("Un rappel est déclenché après cinq secondes avec quatre joueurs", (t) => {
+test("Le rappel commence après quatre secondes et se répète toutes les trois secondes", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   let reminders = 0;
-  scheduleSelectionReminder(4, () => reminders++);
+  const cancel = scheduleSelectionReminder(() => reminders++);
 
-  t.mock.timers.tick(4999);
+  t.mock.timers.tick(3999);
   assert.equal(reminders, 0);
   t.mock.timers.tick(1);
   assert.equal(reminders, 1);
-});
-
-test("Le rappel est annulé si le nombre de joueurs change avant cinq secondes", (t) => {
-  t.mock.timers.enable({ apis: ["setTimeout"] });
-  let reminders = 0;
-  const cancel = scheduleSelectionReminder(4, () => reminders++);
-
-  t.mock.timers.tick(4000);
+  t.mock.timers.tick(2999);
+  assert.equal(reminders, 1);
+  t.mock.timers.tick(1);
+  assert.equal(reminders, 2);
+  t.mock.timers.tick(3000);
+  assert.equal(reminders, 3);
   cancel();
-  t.mock.timers.tick(1000);
-  assert.equal(reminders, 0);
+  t.mock.timers.tick(3000);
+  assert.equal(reminders, 3);
 });
 
-test("Un nombre différent de quatre joueurs ne déclenche aucun rappel", (t) => {
+test("Le rappel peut être annulé avant son premier déclenchement", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   let reminders = 0;
-  scheduleSelectionReminder(5, () => reminders++);
+  const cancel = scheduleSelectionReminder(() => reminders++);
 
+  t.mock.timers.tick(3999);
+  cancel();
   t.mock.timers.tick(5000);
   assert.equal(reminders, 0);
 });
