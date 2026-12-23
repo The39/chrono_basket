@@ -13,6 +13,7 @@ import {
   Shirt,
   Square,
   Timer,
+  TriangleAlert,
   Undo2,
   UsersRound,
   X,
@@ -483,8 +484,11 @@ export default function App() {
         )}
         {remindMissing && missingNotice && (
           <div className="missing-notice" role="alert">
-            Il manque {5 - activeCount} joueur{activeCount < 4 ? "s" : ""} sur
-            le terrain.
+            <TriangleAlert aria-hidden="true" />
+            <span>
+              Il manque {5 - activeCount} joueur{activeCount < 4 ? "s" : ""} sur
+              le terrain.
+            </span>
           </div>
         )}
         {page === "players" ? (
